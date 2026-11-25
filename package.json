@@ -1,0 +1,25 @@
+{
+  "name": "qiniandian-h5",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/static-entry.mjs",
+    "preview": "vite preview",
+    "assets:ar": "python scripts/create-assets.py && node scripts/compile-target.mjs"
+  },
+  "dependencies": {
+    "mind-ar": "1.2.5",
+    "three": "0.160.1",
+    "vue": "3.5.26",
+    "vue-router": "4.6.4"
+  },
+  "devDependencies": {
+    "@msgpack/msgpack": "2.8.0",
+    "@vitejs/plugin-vue": "5.2.4",
+    "canvas": "npm:@napi-rs/canvas@0.1.82",
+    "vite": "6.4.6"
+  },
+  "overrides": { "mind-ar": { "canvas": "$canvas" } }
+}
