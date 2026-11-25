@@ -1,9 +1,11 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import HallArt from './HallArt.vue'
+import PavilionArt from './PavilionArt.vue'
+import HongyaArt from './HongyaArt.vue'
 import Icon from './Icon.vue'
 
-defineProps({ hotspots: { type: Array, required: true } })
+defineProps({ theme: { type: Object, required: true } })
 
 const frame = ref(null)
 const back = ref(null)
@@ -106,10 +108,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="viewer" aria-label="祈年殿全景与细节" @keydown.esc="resetView">
+  <section class="viewer" :aria-label="`${theme.title}全景与细节`" @keydown.esc="resetView">
     <div ref="frame" class="scene-frame">
-      <svg class="scene-illustration" :viewBox="viewBox" role="img" aria-label="暮色中的祈年殿，蓝瓦三重檐下是朱红殿身和白石台基">
-        <HallArt />
+      <svg class="scene-illustration" :viewBox="viewBox" role="img" :aria-label="theme.sceneLabel">
+        <HallArt v-if="theme.id === 'qiniandian'" />
+        <HongyaArt v-else-if="theme.id === 'hongyadong'" />
+        <PavilionArt v-else :landmark="theme.id" />
       </svg>
       <div class="scene-texture" aria-hidden="true"></div>
       <div class="scene-top">
@@ -120,7 +124,7 @@ onBeforeUnmount(() => {
       </div>
       <Transition>
         <div v-show="overview" :inert="!overview" class="markers">
-          <button v-for="spot in hotspots" :key="spot.id" type="button" class="marker"
+          <button v-for="spot in theme.hotspots" :key="spot.id" type="button" class="marker"
             :class="'marker-' + spot.side" :style="markerPosition(spot.anchor)"
             :aria-label="'近看' + spot.label" @click="inspect(spot, $event)">
             <span class="marker-dot" aria-hidden="true"></span>
@@ -130,8 +134,8 @@ onBeforeUnmount(() => {
       </Transition>
     </div>
 
-    <nav class="hotspot-list" aria-label="祈年殿细节">
-      <button v-for="spot in hotspots" :key="spot.id" type="button" :aria-pressed="active?.id === spot.id"
+    <nav class="hotspot-list" :aria-label="`${theme.title}细节`">
+      <button v-for="spot in theme.hotspots" :key="spot.id" type="button" :aria-pressed="active?.id === spot.id"
         @click="inspect(spot, $event)">
         <Icon :name="spot.icon"/> {{ spot.label }}
       </button>

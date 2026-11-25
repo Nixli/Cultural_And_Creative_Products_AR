@@ -30,6 +30,11 @@ function closeAr() {
       </RouterLink>
       <a v-if="theme" href="#scan-image" class="header-link">识别图</a>
     </header>
+    <nav class="theme-nav" aria-label="主题展览">
+      <RouterLink v-for="item in themes" :key="item.id" :to="`/themes/${item.id}/`">
+        {{ item.title }}
+      </RouterLink>
+    </nav>
 
     <main v-if="theme" :key="theme.id">
       <header class="introduction">
@@ -43,14 +48,14 @@ function closeAr() {
         </button>
       </header>
 
-      <SceneViewer :hotspots="theme.hotspots" />
+      <SceneViewer :theme="theme" />
 
       <section id="scan-image" class="scan-card" aria-labelledby="scan-title">
-        <a :href="theme.target" target="_blank" rel="noopener" aria-label="在新窗口查看祈年殿识别图">
-          <img :src="theme.target" alt="带有蓝色圆檐与枝叶纹样的祈年殿冰箱贴" width="96" height="96" loading="lazy">
+        <a :href="theme.target" target="_blank" rel="noopener" :aria-label="`在新窗口查看${theme.title}识别图`">
+          <img :src="theme.target" :alt="`${theme.title}冰箱贴正面`" width="96" height="96" loading="lazy">
         </a>
         <div>
-          <h2 id="scan-title">祈年殿识别图</h2>
+          <h2 id="scan-title">{{ theme.title }}识别图</h2>
           <p>对准冰箱贴正面，也可在另一块屏幕打开识别图进行测试。</p>
           <a class="text-link" :href="theme.target" target="_blank" rel="noopener">查看完整识别图</a>
         </div>

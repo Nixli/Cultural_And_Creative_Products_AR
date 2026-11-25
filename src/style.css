@@ -51,6 +51,25 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
 .seal svg { width: 23px; height: 23px; }
 .header-link { display: grid; place-items: center; min-height: 44px; color: var(--muted); font-size: .94rem; }
 .header-link:hover { color: var(--gold); }
+.theme-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 500px);
+  margin-block-start: .9rem;
+  gap: .35rem;
+}
+.theme-nav a {
+  display: grid;
+  min-height: 43px;
+  padding: .45rem .15rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.theme-nav a:hover { border-color: var(--line); color: var(--ink); }
+.theme-nav a[aria-current="page"] { border-color: #ad8b5b; background: #e6bb7c15; color: var(--gold); }
 
 .introduction {
   display: flex;
@@ -106,9 +125,13 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
 .svg-clouds { animation: cloud-drift 17s ease-in-out infinite alternate; }
 .svg-trees { animation: tree-drift 11s ease-in-out infinite alternate; }
 .svg-gold { animation: glint 6s ease-in-out infinite alternate; }
+.svg-water { animation: water-drift 10s ease-in-out infinite alternate; }
+.svg-reflection { animation: water-drift 7s ease-in-out infinite alternate, glint 9s ease-in-out infinite alternate; }
+.svg-lanterns { animation: glint 5s ease-in-out infinite alternate; }
 @keyframes cloud-drift { to { transform: translate(29px, -4px); } }
 @keyframes tree-drift { to { transform: translate(-7px, 2px); } }
 @keyframes glint { to { opacity: .48; } }
+@keyframes water-drift { to { transform: translate(11px, 1px); } }
 
 .scene-top { position: absolute; z-index: 3; top: 1rem; left: 1rem; }
 .scene-caption, .marker-caption {
@@ -297,6 +320,7 @@ body:has(.ar-dialog[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .svg-water, .svg-reflection, .svg-lanterns { animation: none; }
   .svg-clouds, .svg-trees, .svg-gold, .marker-dot::after { animation: none; }
   .v-enter-active, .v-leave-active { transition: none; }
 }

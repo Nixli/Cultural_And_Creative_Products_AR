@@ -13,9 +13,9 @@ let attempt, stream
 
 const messages = {
   permission: ['等待相机授权', '请在浏览器提示中允许使用相机。'],
-  loading: ['正在加载祈年殿', '马上就可以扫描冰箱贴。'],
-  scanning: ['对准祈年殿冰箱贴', '让整张图进入取景框，尽量避开反光。'],
-  tracked: ['已识别 · 祈年殿', '移动手机，模型会跟随图案的位置。'],
+  loading: [`正在加载${theme.title}`, '马上就可以扫描冰箱贴。'],
+  scanning: [`对准${theme.title}冰箱贴`, '让整张图进入取景框，尽量避开反光。'],
+  tracked: [`已识别 · ${theme.title}`, '移动手机，模型会跟随图案的位置。'],
   recenter: ['已识别 · 请移到中央', '保持冰箱贴完整可见，模型会再次出现。'],
 }
 const notice = computed(() => phase.value === 'error'
@@ -90,7 +90,7 @@ onBeforeUnmount(stopCamera)
       <video ref="video" muted autoplay playsinline class="camera-video" aria-hidden="true"></video>
     </div>
     <header class="ar-top">
-      <h2 id="ar-title">祈年殿 AR</h2>
+      <h2 id="ar-title">{{ theme.title }} AR</h2>
       <button class="close-ar" type="button" aria-label="退出 AR" autofocus @click="emit('close')">
         <Icon name="close" />
       </button>

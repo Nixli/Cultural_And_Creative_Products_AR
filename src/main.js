@@ -6,6 +6,9 @@ import './style.css'
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to, from, saved) {
+    return saved ?? (to.path !== from.path ? { top: 0 } : undefined)
+  },
   routes: [
     { path: '/', redirect: '/themes/qiniandian/' },
     { path: '/themes/:themeId', component: Exhibit },
