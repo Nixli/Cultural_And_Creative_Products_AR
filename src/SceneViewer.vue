@@ -5,6 +5,8 @@ import PavilionArt from './PavilionArt.vue'
 import HongyaArt from './HongyaArt.vue'
 import YellowCraneArt from './YellowCraneArt.vue'
 import Icon from './Icon.vue'
+import { useSvgCamera } from './useSvgCamera.js'
+import { useSvgGestures } from './useSvgGestures.js'
 
 const DaguanArt = defineAsyncComponent(() => import('./DaguanArt.vue'))
 const props = defineProps({ theme: { type: Object, required: true } })
@@ -14,164 +16,113 @@ const illustration = ref(null)
 const back = ref(null)
 const detailTitle = ref(null)
 const active = shallowRef(null)
-const overview = ref(true)
 const showing = ref(false)
-const camera = shallowRef([0, 0, 1200, 590])
-const aspect = ref(1200 / 590)
-const viewBox = computed(() => camera.value.join(' '))
-const compositing = ref(false)
+const mode = ref('overview')
+const markersEnabled = ref(true)
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-let observer, animation, svgMove, finishMove, trigger
+const camera = useSvgCamera(props.theme, illustration, reducedMotion)
+const { viewBox, zoom, maxZoom, moving } = camera
+const gestures = useSvgGestures(frame, {
+  begin: beginFree, transform: camera.transform, flushInput: camera.flushInput,
+})
+const { events, dragging, interacting } = gestures
+const zoomText = computed(() => Number(zoom.value.toFixed(2)) + '×')
+const markersVisible = computed(() => markersEnabled.value && !moving.value)
+const visibleMarkers = computed(() => {
+  if (!markersVisible.value) return []
+  return props.theme.hotspots.flatMap(spot => {
+    const [x, y] = camera.markerPosition(spot.anchor)
+    if (x < 0 || x > 100 || y < 0 || y > 100) return []
+    return [{ spot, style: { left: x + '%', top: y + '%' } }]
+  })
+})
+let observer, lastWidth, lastHeight, trigger
 
-function targetView() {
-  const height = active.value
-    ? 590 / active.value.zoom
-    : Math.max(props.theme.overviewHeight ?? 590, (props.theme.overviewWidth ?? 0) / aspect.value)
-  const width = height * aspect.value
-  const [x, y] = active.value?.focus ?? props.theme.overviewCenter ?? [600, 295]
-  return [x - width / 2, y - height / 2, width, height]
+function beginFree() {
+  if (mode.value === 'free') return
+  camera.stop()
+  mode.value = 'free'
+  markersEnabled.value = false
+  if (!showing.value) active.value = null
 }
 
-function finishCamera() {
-  animation = undefined
-  const done = finishMove
-  finishMove = undefined
-  done?.()
+function showDetail(spot) {
+  showing.value = true
+  nextTick(() => {
+    if (mode.value !== 'hotspot' || active.value !== spot) return
+    detailTitle.value?.focus({ preventScroll: true })
+    detailTitle.value?.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' })
+  })
 }
 
-function interpolateView(start, end, progress) {
-  return start.map((value, index) => value + (end[index] - value) * progress)
-}
-
-function cancelMove() {
-  cancelAnimationFrame(animation)
-  if (!svgMove) return
-  const { player, start, end } = svgMove
-  const progress = player.effect.getComputedTiming().progress ?? 0
-  const viewProgress = progress * start[2] / ((1 - progress) * end[2] + progress * start[2])
-  camera.value = interpolateView(start, end, viewProgress)
-  svgMove = undefined
-  player.cancel()
-  compositing.value = false
-}
-
-function moveDetailedScene(start, end, duration) {
-  const left = Math.min(start[0], end[0])
-  const top = Math.min(start[1], end[1])
-  const width = Math.max(start[0] + start[2], end[0] + end[2]) - left
-  const height = Math.max(start[1] + start[3], end[1] + end[3]) - top
-  const baseWidth = Math.max(width, height * aspect.value)
-  const base = [left, top, baseWidth, baseWidth / aspect.value]
-  const { clientWidth, clientHeight } = illustration.value
-
-  function transformFor(view) {
-    const x = (base[0] - view[0]) * clientWidth / view[2]
-    const y = (base[1] - view[1]) * clientHeight / view[3]
-    return `translate(${x}px, ${y}px) scale(${base[2] / view[2]})`
-  }
-
-  // Composite the transition over a viewBox that covers both views, then commit
-  // the destination viewBox so the final architectural detail is fully sharp.
-  camera.value = base
-  compositing.value = true
-  const player = illustration.value.animate(
-    [{ transform: transformFor(start) }, { transform: transformFor(end) }],
-    { duration, easing: 'ease-in-out', fill: 'both' },
-  )
-  svgMove = { player, start, end }
-  player.onfinish = () => {
-    if (svgMove?.player !== player) return
-    camera.value = end
-    svgMove = undefined
-    player.cancel()
-    compositing.value = false
-    finishCamera()
-  }
-}
-
-function moveCamera(done) {
-  cancelMove()
-  finishMove = done
-  const end = targetView()
-  if (reducedMotion.matches) {
-    camera.value = end
-    finishCamera()
-    return
-  }
-  const start = camera.value
-  const duration = active.value ? 510 : 430
-  if (props.theme.detailedSvg && illustration.value?.animate) {
-    moveDetailedScene(start, end, duration)
-    return
-  }
-  const startTime = performance.now()
-  function step(now) {
-    const t = Math.min((now - startTime) / duration, 1)
-    const eased = (1 - Math.cos(t * Math.PI)) / 2
-    camera.value = interpolateView(start, end, eased)
-    if (t < 1) animation = requestAnimationFrame(step)
-    else finishCamera()
-  }
-  animation = requestAnimationFrame(step)
-}
-
-function inspect(hotspot, event) {
-  if (active.value?.id === hotspot.id) return
+function inspect(spot, event) {
+  gestures.cancel()
   trigger = event.currentTarget
-  overview.value = false
+  mode.value = 'hotspot'
+  markersEnabled.value = false
   showing.value = false
-  active.value = hotspot
-  nextTick(() => back.value?.focus({ preventScroll: true }))
-  moveCamera(() => {
-    showing.value = true
+  active.value = spot
+  if (trigger.classList.contains('marker')) {
     nextTick(() => {
-      detailTitle.value?.focus({ preventScroll: true })
-      detailTitle.value?.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' })
+      if (mode.value === 'hotspot' && active.value === spot && !showing.value) back.value?.focus({ preventScroll: true })
+    })
+  }
+  camera.moveTo(camera.hotspotView(spot), 510, () => showDetail(spot))
+}
+
+function resetView(event) {
+  gestures.cancel()
+  const focusTarget = trigger?.classList.contains('marker')
+    ? frame.value?.parentElement.querySelector('.hotspot-list [aria-pressed="true"]')
+    : trigger
+  const restoreFocus = event?.type === 'keydown'
+  trigger = undefined
+  active.value = null
+  showing.value = false
+  mode.value = 'overview'
+  markersEnabled.value = true
+  camera.moveTo(camera.overview.value, 430, () => {
+    if (restoreFocus) nextTick(() => {
+      if (mode.value === 'overview') (focusTarget ?? back.value)?.focus({ preventScroll: true })
     })
   })
 }
 
-function resetView() {
-  if (!active.value) return
-  active.value = null
-  showing.value = false
-  const last = trigger
-  moveCamera(() => {
-    overview.value = true
-    nextTick(() => last?.focus({ preventScroll: true }))
-  })
-}
-
-function markerPosition([x, y]) {
-  const [left, top, width, height] = camera.value
-  return { left: (x - left) / width * 100 + '%', top: (y - top) / height * 100 + '%' }
+function stepZoom(factor) {
+  gestures.cancel()
+  beginFree()
+  const center = [.5, .5]
+  camera.transform(center, center, factor)
 }
 
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
     const { width, height } = entry.contentRect
-    if (!width || !height) return
-    const ratio = width / height
-    if (Math.abs(aspect.value - ratio) < .0001) return
-    aspect.value = ratio
-    cancelMove()
-    camera.value = targetView()
-    finishCamera()
+    if (!width || !height || (width === lastWidth && height === lastHeight)) return
+    lastWidth = width
+    lastHeight = height
+    const pendingHotspot = mode.value === 'hotspot' && moving.value && active.value
+    gestures.cancel()
+    camera.resize(width, height, mode.value, active.value)
+    if (pendingHotspot) showDetail(pendingHotspot)
   })
   observer.observe(frame.value)
+  window.addEventListener('blur', gestures.cancel)
 })
 
 onBeforeUnmount(() => {
   observer?.disconnect()
-  cancelMove()
+  window.removeEventListener('blur', gestures.cancel)
+  gestures.cancel()
+  camera.stop()
 })
 </script>
 
 <template>
-  <section class="viewer" :data-theme="theme.id" :data-detailed-svg="theme.detailedSvg ? '' : null"
+  <section class="viewer" :data-theme="theme.id" :data-camera-mode="mode" :data-detailed-svg="theme.detailedSvg ? '' : null"
     :aria-label="`${theme.title}全景与细节`" @keydown.esc="resetView">
-    <div ref="frame" class="scene-frame">
-      <svg ref="illustration" class="scene-illustration" :class="{ 'scene-illustration-moving': compositing }"
+    <div ref="frame" class="scene-frame" :class="{ 'scene-dragging': dragging }" v-on="events">
+      <svg ref="illustration" class="scene-illustration" :class="{ 'scene-illustration-moving': moving || interacting }"
         :viewBox="viewBox" role="img" :aria-label="theme.sceneLabel">
         <HallArt v-if="theme.id === 'qiniandian'" />
         <HongyaArt v-else-if="theme.id === 'hongyadong'" />
@@ -180,22 +131,33 @@ onBeforeUnmount(() => {
         <PavilionArt v-else :landmark="theme.id" />
       </svg>
       <div class="scene-texture" aria-hidden="true"></div>
-      <div class="scene-top">
-        <button v-if="active" ref="back" type="button" class="scene-caption scene-back" @click="resetView">
-          <Icon name="close" /> 返回全景
-        </button>
-        <span v-else class="scene-caption">点击标记，近看细节</span>
+      <div class="scene-top" aria-hidden="true">
+        <span class="scene-caption">
+          <span class="scene-hint-desktop">滚轮缩放 · 拖动探索</span>
+          <span class="scene-hint-touch">双指缩放 · 拖动探索</span>
+        </span>
       </div>
       <Transition>
-        <div v-show="overview" :inert="!overview" class="markers">
-          <button v-for="spot in theme.hotspots" :key="spot.id" type="button" class="marker"
-            :class="'marker-' + spot.side" :style="markerPosition(spot.anchor)"
+        <div v-show="markersVisible" :inert="!markersVisible" class="markers">
+          <button v-for="{ spot, style } in visibleMarkers" :key="spot.id" type="button" class="marker"
+            :class="'marker-' + spot.side" :style="style"
             :aria-label="'近看' + spot.label" @click="inspect(spot, $event)">
             <span class="marker-dot" aria-hidden="true"></span>
             <span class="marker-caption">{{ spot.label }}</span>
           </button>
         </div>
       </Transition>
+      <div class="scene-controls" role="group" aria-label="场景浏览控制" data-scene-control>
+        <span class="scene-scale" :aria-label="'当前缩放倍率 ' + zoomText">{{ zoomText }}</span>
+        <button type="button" data-action="zoom-in" aria-label="放大" :disabled="!moving && zoom >= maxZoom - .001"
+          @click="stepZoom(1.35)"><Icon name="plus" /></button>
+        <button type="button" data-action="zoom-out" aria-label="缩小" :disabled="!moving && zoom <= 1.001"
+          @click="stepZoom(1 / 1.35)"><Icon name="minus" /></button>
+        <button ref="back" type="button" class="scene-back" data-action="overview" aria-label="返回全景"
+          @click="resetView"><Icon name="overview" /><span>全景</span></button>
+        <button type="button" data-action="markers" aria-label="显示热点标记" :aria-pressed="markersEnabled"
+          @click="markersEnabled = !markersEnabled"><Icon name="markers" /></button>
+      </div>
     </div>
 
     <nav class="hotspot-list" :aria-label="`${theme.title}细节`">

@@ -9,6 +9,10 @@ const exhibits = {
     showTargetCard: false,
     overviewWidth: 632,
     detailedSvg: true,
+    exploration: {
+      bounds: [-120, -100, 1320, 670],
+      keepInView: [[552, 78, 648, 205], [377, 190, 822, 435], [298, 425, 902, 554]],
+    },
     hotspots: [
       {
         id: 'finial', label: '鎏金宝顶', icon: 'finial', anchor: [626, 111], side: 'right',
@@ -43,6 +47,10 @@ const exhibits = {
     overviewHeight: 658,
     overviewCenter: [600, 306],
     detailedSvg: true,
+    exploration: {
+      bounds: [-210, -115, 1410, 706],
+      keepInView: [[494, 76, 704, 195], [429, 186, 767, 392], [340, 324, 839, 425], [425, 411, 791, 607]],
+    },
     hotspots: [
       {
         id: 'eaves', label: '层叠飞檐', icon: 'eaves', anchor: [671, 165], side: 'right',
@@ -78,6 +86,10 @@ const exhibits = {
     overviewHeight: 544,
     overviewCenter: [609, 294],
     detailedSvg: true,
+    exploration: {
+      bounds: [-140, -100, 1360, 660],
+      keepInView: [[740, 90, 918, 305], [482, 260, 880, 448], [226, 350, 650, 455], [680, 397, 995, 471]],
+    },
     hotspots: [
       {
         id: 'stilts', label: '吊脚楼群', icon: 'eaves', anchor: [528, 402], side: 'left',
@@ -112,6 +124,10 @@ const exhibits = {
     overviewHeight: 575,
     overviewCenter: [599, 283],
     detailedSvg: true,
+    exploration: {
+      bounds: [-140, -100, 1340, 659],
+      keepInView: [[582, 35, 628, 102], [484, 91, 733, 386], [391, 371, 826, 548]],
+    },
     hotspots: [
       {
         id: 'eaves', label: '五层金檐', icon: 'eaves', anchor: [665, 185], side: 'right',
