@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { themes } from './themes.js'
 import SceneViewer from './SceneViewer.vue'
 import ArDialog from './ArDialog.vue'
@@ -8,13 +8,15 @@ import Icon from './Icon.vue'
 
 const route = useRoute()
 const theme = computed(() => Object.hasOwn(themes, route.params.themeId) ? themes[route.params.themeId] : null)
+const isEntry = computed(() => route.path === '/')
+const pageTitle = computed(() => theme.value?.title ?? (isEntry.value ? '请碰一碰展品' : '主题未找到'))
 const showTargetCard = computed(() => theme.value && theme.value.showTargetCard !== false)
 const arOpen = ref(false)
 const openButton = ref(null)
 
-watch(theme, (current) => {
+watch(() => route.path, () => {
   arOpen.value = false
-  document.title = current ? current.title + ' · 山河入卷' : '主题未找到 · 山河入卷'
+  document.title = pageTitle.value + ' · 山河入卷'
 }, { immediate: true })
 
 function closeAr() {
@@ -26,17 +28,11 @@ function closeAr() {
 <template>
   <div class="page">
     <header class="site-header">
-      <RouterLink to="/themes/qiniandian/" class="brand">
+      <span class="brand">
         <span class="seal"><Icon name="eaves" /></span>山河入卷
-      </RouterLink>
+      </span>
       <a v-if="showTargetCard" href="#scan-image" class="header-link">识别图</a>
     </header>
-    <nav class="theme-nav" aria-label="主题展览">
-      <RouterLink v-for="item in themes" :key="item.id" :to="`/themes/${item.id}/`">
-        {{ item.title }}
-      </RouterLink>
-    </nav>
-
     <main v-if="theme" :key="theme.id">
       <header class="introduction">
         <div>
@@ -65,8 +61,8 @@ function closeAr() {
       <ArDialog v-if="arOpen" :theme="theme" @close="closeAr" />
     </main>
     <main v-else class="empty">
-      <h1>主题未找到</h1>
-      <RouterLink class="text-link" to="/themes/qiniandian/">查看祈年殿</RouterLink>
+      <h1>{{ pageTitle }}</h1>
+      <p class="theme-intro">{{ isEntry ? '用手机靠近展品的 NFC 标签，按系统提示打开对应展览。' : '请重新读取展品的 NFC 标签。' }}</p>
     </main>
   </div>
 </template>

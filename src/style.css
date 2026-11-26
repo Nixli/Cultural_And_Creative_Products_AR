@@ -51,25 +51,6 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
 .seal svg { width: 23px; height: 23px; }
 .header-link { display: grid; place-items: center; min-height: 44px; color: var(--muted); font-size: .94rem; }
 .header-link:hover { color: var(--gold); }
-.theme-nav {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: min(100%, 500px);
-  margin-block-start: .9rem;
-  gap: .35rem;
-}
-.theme-nav a {
-  display: grid;
-  min-height: 43px;
-  padding: .45rem .15rem;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.theme-nav a:hover { border-color: var(--line); color: var(--ink); }
-.theme-nav a[aria-current="page"] { border-color: #ad8b5b; background: #e6bb7c15; color: var(--gold); }
 
 .introduction {
   display: flex;

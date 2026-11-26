@@ -10,7 +10,7 @@ const router = createRouter({
     return saved ?? (to.path !== from.path ? { top: 0 } : undefined)
   },
   routes: [
-    { path: '/', redirect: '/themes/qiniandian/' },
+    { path: '/', component: Exhibit },
     { path: '/themes/:themeId', component: Exhibit },
     { path: '/:pathMatch(.*)*', component: Exhibit },
   ],
