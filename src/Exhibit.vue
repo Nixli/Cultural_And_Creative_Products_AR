@@ -8,6 +8,7 @@ import Icon from './Icon.vue'
 
 const route = useRoute()
 const theme = computed(() => Object.hasOwn(themes, route.params.themeId) ? themes[route.params.themeId] : null)
+const showTargetCard = computed(() => theme.value && theme.value.showTargetCard !== false)
 const arOpen = ref(false)
 const openButton = ref(null)
 
@@ -28,7 +29,7 @@ function closeAr() {
       <RouterLink to="/themes/qiniandian/" class="brand">
         <span class="seal"><Icon name="eaves" /></span>山河入卷
       </RouterLink>
-      <a v-if="theme" href="#scan-image" class="header-link">识别图</a>
+      <a v-if="showTargetCard" href="#scan-image" class="header-link">识别图</a>
     </header>
     <nav class="theme-nav" aria-label="主题展览">
       <RouterLink v-for="item in themes" :key="item.id" :to="`/themes/${item.id}/`">
@@ -50,7 +51,7 @@ function closeAr() {
 
       <SceneViewer :theme="theme" />
 
-      <section id="scan-image" class="scan-card" aria-labelledby="scan-title">
+      <section v-if="showTargetCard" id="scan-image" class="scan-card" aria-labelledby="scan-title">
         <a :href="theme.target" target="_blank" rel="noopener" :aria-label="`在新窗口查看${theme.title}识别图`">
           <img :src="theme.target" :alt="`${theme.title}冰箱贴正面`" width="96" height="96" loading="lazy">
         </a>

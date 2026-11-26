@@ -5,9 +5,10 @@ import PavilionArt from './PavilionArt.vue'
 import HongyaArt from './HongyaArt.vue'
 import Icon from './Icon.vue'
 
-defineProps({ theme: { type: Object, required: true } })
+const props = defineProps({ theme: { type: Object, required: true } })
 
 const frame = ref(null)
+const illustration = ref(null)
 const back = ref(null)
 const detailTitle = ref(null)
 const active = shallowRef(null)
@@ -16,11 +17,14 @@ const showing = ref(false)
 const camera = shallowRef([0, 0, 1200, 590])
 const aspect = ref(1200 / 590)
 const viewBox = computed(() => camera.value.join(' '))
+const compositing = ref(false)
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-let observer, animation, finishMove, trigger
+let observer, animation, svgMove, finishMove, trigger
 
 function targetView() {
-  const height = 590 / (active.value?.zoom ?? 1)
+  const height = active.value
+    ? 590 / active.value.zoom
+    : Math.max(590, (props.theme.overviewWidth ?? 0) / aspect.value)
   const width = height * aspect.value
   const [x, y] = active.value?.focus ?? [600, 295]
   return [x - width / 2, y - height / 2, width, height]
@@ -33,8 +37,58 @@ function finishCamera() {
   done?.()
 }
 
-function moveCamera(done) {
+function interpolateView(start, end, progress) {
+  return start.map((value, index) => value + (end[index] - value) * progress)
+}
+
+function cancelMove() {
   cancelAnimationFrame(animation)
+  if (!svgMove) return
+  const { player, start, end } = svgMove
+  const progress = player.effect.getComputedTiming().progress ?? 0
+  const viewProgress = progress * start[2] / ((1 - progress) * end[2] + progress * start[2])
+  camera.value = interpolateView(start, end, viewProgress)
+  svgMove = undefined
+  player.cancel()
+  compositing.value = false
+}
+
+function moveDetailedScene(start, end, duration) {
+  const left = Math.min(start[0], end[0])
+  const top = Math.min(start[1], end[1])
+  const width = Math.max(start[0] + start[2], end[0] + end[2]) - left
+  const height = Math.max(start[1] + start[3], end[1] + end[3]) - top
+  const baseWidth = Math.max(width, height * aspect.value)
+  const base = [left, top, baseWidth, baseWidth / aspect.value]
+  const { clientWidth, clientHeight } = illustration.value
+
+  function transformFor(view) {
+    const x = (base[0] - view[0]) * clientWidth / view[2]
+    const y = (base[1] - view[1]) * clientHeight / view[3]
+    return `translate(${x}px, ${y}px) scale(${base[2] / view[2]})`
+  }
+
+  // Composite the transition over a viewBox that covers both views, then commit
+  // the destination viewBox so the final architectural detail is fully sharp.
+  camera.value = base
+  compositing.value = true
+  const player = illustration.value.animate(
+    [{ transform: transformFor(start) }, { transform: transformFor(end) }],
+    { duration, easing: 'ease-in-out', fill: 'both' },
+  )
+  svgMove = { player, start, end }
+  player.onfinish = () => {
+    if (svgMove?.player !== player) return
+    camera.value = end
+    svgMove = undefined
+    player.cancel()
+    compositing.value = false
+    finishCamera()
+  }
+}
+
+function moveCamera(done) {
+  cancelMove()
   finishMove = done
   const end = targetView()
   if (reducedMotion.matches) {
@@ -43,12 +97,16 @@ function moveCamera(done) {
     return
   }
   const start = camera.value
-  const startTime = performance.now()
   const duration = active.value ? 510 : 430
+  if (props.theme.id === 'qiniandian' && illustration.value?.animate) {
+    moveDetailedScene(start, end, duration)
+    return
+  }
+  const startTime = performance.now()
   function step(now) {
     const t = Math.min((now - startTime) / duration, 1)
     const eased = (1 - Math.cos(t * Math.PI)) / 2
-    camera.value = start.map((value, i) => value + (end[i] - value) * eased)
+    camera.value = interpolateView(start, end, eased)
     if (t < 1) animation = requestAnimationFrame(step)
     else finishCamera()
   }
@@ -94,7 +152,7 @@ onMounted(() => {
     const ratio = width / height
     if (Math.abs(aspect.value - ratio) < .0001) return
     aspect.value = ratio
-    cancelAnimationFrame(animation)
+    cancelMove()
     camera.value = targetView()
     finishCamera()
   })
@@ -103,14 +161,15 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   observer?.disconnect()
-  cancelAnimationFrame(animation)
+  cancelMove()
 })
 </script>
 
 <template>
-  <section class="viewer" :aria-label="`${theme.title}全景与细节`" @keydown.esc="resetView">
+  <section class="viewer" :data-theme="theme.id" :aria-label="`${theme.title}全景与细节`" @keydown.esc="resetView">
     <div ref="frame" class="scene-frame">
-      <svg class="scene-illustration" :viewBox="viewBox" role="img" :aria-label="theme.sceneLabel">
+      <svg ref="illustration" class="scene-illustration" :class="{ 'scene-illustration-moving': compositing }"
+        :viewBox="viewBox" role="img" :aria-label="theme.sceneLabel">
         <HallArt v-if="theme.id === 'qiniandian'" />
         <HongyaArt v-else-if="theme.id === 'hongyadong'" />
         <PavilionArt v-else :landmark="theme.id" />

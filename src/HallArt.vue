@@ -1,135 +1,194 @@
 <script setup>
-const roofs = [
-  { y: 257, width: 234, rise: 94, ribs: 44 },
-  { y: 179, width: 185, rise: 97, ribs: 38 },
-  { y: 105, width: 139, rise: 101, ribs: 32 },
-]
-const stairs = [450, 462, 474, 487, 501, 516, 532]
-const columns = [423, 452, 487, 526, 570, 614, 660, 704, 745, 776]
-const balcony = [-247, -216, -182, -147, -112, -78, -43, -8, 29, 64, 98, 134, 170, 205, 239]
+import { useId } from 'vue'
+import HallPlatform from './HallPlatform.vue'
+import HallRoof from './HallRoof.vue'
+import HallTimber from './HallTimber.vue'
+import { hallRoofs } from './hallGeometry.js'
 
-function roofOutline({ width: w, rise: h }) {
-  return `M0 0 C${-w * .16} ${h * .63} ${-w * .59} ${h * .85} ${-w} ${h}
-    Q${-w * .68} ${h + 26} 0 ${h + 21} Q${w * .68} ${h + 26} ${w} ${h}
-    C${w * .59} ${h * .85} ${w * .16} ${h * .63} 0 0Z`
-}
-
-function rib({ width, rise, ribs }, index) {
-  const fraction = (index - 1) / (ribs - 1) * 2 - 1
-  const x = fraction * width * .96
-  return `M${fraction * 3} 5 Q${x * .32} ${rise * .85} ${x} ${rise + 15 * (1 - fraction ** 2)}`
-}
-
-function stoneRail(width, y, scale, number) {
-  const x = balcony[number] * scale
-  return `M${x} ${y + 26 * (1 - (x / width) ** 2)}v21`
-}
+const prefix = `qnd-${useId()}`
+const refId = (name) => `${prefix}-${name}`
+const paint = (name) => `url(#${refId(name)})`
+const use = (name) => `#${refId(name)}`
+const roofOrder = [...hallRoofs].reverse()
 </script>
 
 <template>
   <g>
     <defs>
-      <linearGradient id="sky" x2="0%" y2="100%">
-        <stop stop-color="#16283e"/><stop offset=".57" stop-color="#405971"/><stop offset="1" stop-color="#bd9b83"/>
+      <linearGradient :id="refId('sky')" x1=".35" y1="0" x2=".55" y2="1">
+        <stop stop-color="#23354d"/><stop offset=".67" stop-color="#69808a"/><stop offset="1" stop-color="#c4ae8f"/>
       </linearGradient>
-      <linearGradient id="ground" x2="0%" y2="100%">
-        <stop stop-color="#898f8d"/><stop offset="1" stop-color="#344b50"/>
-      </linearGradient>
-      <linearGradient id="glazed-roof" x1="18%" x2="75%" y1="0%" y2="96%">
-        <stop stop-color="#7d9aa9"/><stop offset=".35" stop-color="#426a91"/><stop offset=".72" stop-color="#224c79"/><stop offset="1" stop-color="#233f66"/>
-      </linearGradient>
-      <linearGradient id="stone" x2="100%" y2="100%">
-        <stop stop-color="#efe1bf"/><stop offset=".47" stop-color="#c4bbaa"/><stop offset="1" stop-color="#929b9b"/>
-      </linearGradient>
-      <radialGradient id="guard-moon">
-        <stop stop-color="#f4d9a1"/><stop offset=".75" stop-color="#f0cea0"/><stop offset="1" stop-color="#d8ac80"/>
+      <radialGradient :id="refId('daylight')">
+        <stop stop-color="#fbe0a5" stop-opacity=".68"/><stop offset=".47" stop-color="#d2aa83" stop-opacity=".27"/><stop offset="1" stop-color="#c4a487" stop-opacity="0"/>
       </radialGradient>
-      <pattern id="beam-pattern" width="16" height="9" patternUnits="userSpaceOnUse">
-        <rect width="16" height="9" fill="#347275"/>
-        <path d="m1 4.5 7-3.5 7 3.5L8 8Z" fill="none" stroke="#94a993" stroke-width=".7"/>
-        <circle cx="8" cy="4.5" r="1.25" fill="#d9ae64"/>
+      <linearGradient :id="refId('ground-light')" x1=".18" y1="0" x2=".42" y2="1">
+        <stop stop-color="#948777"/><stop offset=".5" stop-color="#677477"/><stop offset="1" stop-color="#44535b"/>
+      </linearGradient>
+      <radialGradient :id="refId('contact')">
+        <stop stop-color="#1e292c" stop-opacity=".72"/><stop offset=".72" stop-color="#29373e" stop-opacity=".36"/><stop offset="1" stop-color="#344049" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient :id="refId('glaze')" x1=".11" y1="0" x2=".64" y2="1">
+        <stop stop-color="#293956"/><stop offset=".23" stop-color="#3b5990"/><stop offset=".53" stop-color="#24467f"/><stop offset=".81" stop-color="#1d386b"/><stop offset="1" stop-color="#14274c"/>
+      </linearGradient>
+      <linearGradient :id="refId('tile')" x1="-223" y1="150" x2="227" y2="365" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#7389a9"/><stop offset=".42" stop-color="#5375a8"/><stop offset=".75" stop-color="#405f96"/><stop offset="1" stop-color="#2c4472"/>
+      </linearGradient>
+      <linearGradient :id="refId('rim')">
+        <stop stop-color="#805232"/><stop offset=".3" stop-color="#603b34"/><stop offset=".7" stop-color="#3d2c2c"/><stop offset="1" stop-color="#252b35"/>
+      </linearGradient>
+      <linearGradient :id="refId('tile-ends')">
+        <stop stop-color="#d0ac6a"/><stop offset=".31" stop-color="#b79059"/><stop offset=".71" stop-color="#946448"/><stop offset="1" stop-color="#68524c"/>
+      </linearGradient>
+      <linearGradient :id="refId('soffit')">
+        <stop stop-color="#493c34"/><stop offset=".37" stop-color="#3d332e"/><stop offset=".77" stop-color="#232d32"/><stop offset="1" stop-color="#202930"/>
+      </linearGradient>
+      <linearGradient :id="refId('shadow-wood')" x1="0" y1="0" x2=".38" y2="1">
+        <stop stop-color="#272b2c"/><stop offset=".7" stop-color="#5f4037"/><stop offset="1" stop-color="#3f2f30"/>
+      </linearGradient>
+      <linearGradient :id="refId('painted-wood')">
+        <stop stop-color="#315f65"/><stop offset=".25" stop-color="#22636e"/><stop offset=".56" stop-color="#20536a"/><stop offset="1" stop-color="#153747"/>
+      </linearGradient>
+      <linearGradient :id="refId('body')">
+        <stop stop-color="#7e382e"/><stop offset=".23" stop-color="#a25343"/><stop offset=".72" stop-color="#743b37"/><stop offset="1" stop-color="#542f32"/>
+      </linearGradient>
+      <linearGradient :id="refId('column')">
+        <stop stop-color="#72332d"/><stop offset=".28" stop-color="#c57a5c"/><stop offset=".45" stop-color="#a64d41"/><stop offset=".88" stop-color="#682c2a"/><stop offset="1" stop-color="#50272b"/>
+      </linearGradient>
+      <linearGradient :id="refId('stone-top')">
+        <stop stop-color="#eee1ca"/><stop offset=".38" stop-color="#d4c7b2"/><stop offset="1" stop-color="#aab0ad"/>
+      </linearGradient>
+      <linearGradient :id="refId('stone-face')">
+        <stop stop-color="#c4b296"/><stop offset=".27" stop-color="#ac9d8b"/><stop offset=".75" stop-color="#8b8a85"/><stop offset="1" stop-color="#707b7e"/>
+      </linearGradient>
+      <linearGradient :id="refId('stone-edge')">
+        <stop stop-color="#f5e9ce"/><stop offset=".43" stop-color="#d9cbb3"/><stop offset=".78" stop-color="#b8ad99"/><stop offset="1" stop-color="#9a958b"/>
+      </linearGradient>
+      <linearGradient :id="refId('ramp')" x1=".1" y1="0" x2=".95" y2="1">
+        <stop stop-color="#d9caab"/><stop offset=".55" stop-color="#beaf98"/><stop offset="1" stop-color="#b8ad9b"/>
+      </linearGradient>
+      <linearGradient :id="refId('gold')" x1=".02" y1=".14" x2="1" y2=".52">
+        <stop stop-color="#976134"/><stop offset=".23" stop-color="#dfaf64"/><stop offset=".36" stop-color="#ffe1a0"/><stop offset=".58" stop-color="#c19954"/><stop offset=".82" stop-color="#916234"/><stop offset="1" stop-color="#634729"/>
+      </linearGradient>
+      <linearGradient :id="refId('plaque-blue')" x1=".15" y1="0" x2=".92" y2="1">
+        <stop stop-color="#284b83"/><stop offset=".47" stop-color="#1b3769"/><stop offset="1" stop-color="#142b54"/>
+      </linearGradient>
+      <pattern :id="refId('door-lattice')" width="8" height="8" patternUnits="userSpaceOnUse">
+        <path d="M0 2h2V0m4 0v2h2M0 6h2v2m4 0V6h2M2 2l4 4m0-4L2 6M4 0v2m0 4v2M0 4h2m4 0h2" fill="none" stroke="#b98857" stroke-width=".66"/>
       </pattern>
-      <pattern id="window-pattern" width="16" height="24" patternUnits="userSpaceOnUse">
-        <path d="M2 1h12v21H2Z M8 1v21 M2 11h12" fill="none" stroke="#ac8460" stroke-width=".8"/>
-        <path d="M2 1l12 10m0-10L2 11" fill="none" stroke="#937763" stroke-width=".55"/>
-      </pattern>
-      <g id="cypress">
-        <path d="M-4 0Q-1-30 0-60L5 0Z" fill="#283a3f"/>
-        <path d="M-40-5q-10-19 9-30-7-20 11-27 3-22 17-26 12 8 15 24 25 10 19 30 21 13 9 30-19 13-40 10-27 3-40-11Z" fill="#263e40"/>
-        <path d="M-33-23q14-9 18-32 5-10 12-18 4 7 6 17 16 8 18 19-16-8-30 8-10 8-24 6Z" fill="#3e5550"/>
+      <g :id="refId('bracket')" stroke-linejoin="round">
+        <path d="M-12 5h24l-3 6-4 1 2 4-2 1v7H-5v-7l-3-2 2-3-4-1Z" fill="#242b2a" stroke="#171f22" stroke-width=".8"/>
+        <path d="M-11 6h22l-1 2-4 1-2 3h-8l-2-3-4-1ZM-8 11H8L7 13Q4 13 3 17H-3q-1-4-4-4Z" fill="#456b64" stroke="#a18c67" stroke-width=".52"/>
+        <path d="M-6 16H6l-1 2-2 1-1 5H-2l-1-5-2-1Z" fill="#34545d" stroke="#7a8c7a" stroke-width=".49"/>
+        <path d="M-10.4 7.3Q-2 11.1 1 17.7M10.4 7.3Q2 11.1-1 17.7" fill="none" stroke="#728077" stroke-width=".58"/>
+        <path d="M-2 6H2v11l-1 4h-2l-1-4Z" fill="#2f5363" stroke="#ba9a62" stroke-width=".52"/>
+        <path d="M-8 7h4m8 0h4M-5 13h2m6 0h2M-3 24h6" stroke="#d3ae6d" stroke-width=".52"/>
+      </g>
+      <g :id="refId('panel-frame')">
+        <rect x="-15" y="2" width="30" height="13.5" rx="1.1" fill="#2c7477" stroke="#a78d56" stroke-width=".73"/>
+        <path d="M-13 3.6H13l-1.8 2.4v5.5l1.8 2.4h-26l1.8-2.4V6Z" fill="#244b67" stroke="#c6a369" stroke-width=".58"/>
+        <path d="M-14 4.5v7m28-7v7m-26 2.5h5m14 0h5" stroke="#83b39b" stroke-width=".55"/>
+      </g>
+      <g :id="refId('lotus-panel')">
+        <use :href="use('panel-frame')"/>
+        <circle cy="8.7" r="3.25" fill="#53888b" stroke="#cba66c" stroke-width=".62"/>
+        <path d="M0 5.6q2.3 1 0 3.1-2.3-2.1 0-3.1Zm0 6.2q-2.3-1 0-3.1 2.3 2.1 0 3.1ZM-10 9q3.9-3.5 6.4 0-2.5 3.5-6.4 0Zm20 0q-3.9-3.5-6.4 0 2.5 3.5 6.4 0Z" fill="#b9a369"/>
+      </g>
+      <g :id="refId('scroll-panel')">
+        <use :href="use('panel-frame')"/>
+        <path d="M-10 9q3-4 6-1 2 2 4 .7Q2 7 4 8q3-3 6 1-3-1-4 1.3-2 2.4-6-.5-4 2.9-6 .5-1-2.3-4-1.3Z" fill="#bfa26b"/>
+        <path d="M-8 6.8q1.8-1.8 3.7 0m8.6 0q1.9-1.8 3.7 0m-12 4.8h8" fill="none" stroke="#9bc2a3" stroke-width=".6"/>
+      </g>
+      <g :id="refId('dragon-panel')">
+        <use :href="use('panel-frame')"/>
+        <path d="M-9 10q3 1.7 5-.6t-.6-2q-1 .3 0 1.2m.6.8Q0 5 2.2 8.1t4.5.4q1.7-2 2.8-.4l-.6 1.3-1.4-.3-1 1.7M1 8 2 5.7m-1 4.1 1.1 2m5.4-4.4.6-1.2" fill="none" stroke="#d1af66" stroke-width=".72" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-9 6.7h2m-2 5.1h2m13 .1h3" stroke="#88a794" stroke-width=".5"/>
+      </g>
+      <g :id="refId('door')">
+        <path d="M-22 0H22V62H-22Z" fill="#512e2c" stroke="#bb7752" stroke-width="1.4"/>
+        <path d="M-19 4h38v12h-38Z" fill="#743f31" stroke="#c89758" stroke-width="1"/>
+        <path d="M-17 6h34v8h-34Z" :fill="paint('door-lattice')"/>
+        <path d="M-18 19H18V51H-18Z" fill="#382c2d" stroke="#c89758" stroke-width=".85"/>
+        <path d="M-18 19H18V51H-18Z" :fill="paint('door-lattice')"/>
+        <path d="M0 18v34m-17 2h34v6h-34Zm-3-35v33m40-33v33" fill="none" stroke="#b18155" stroke-width="1"/>
+        <path d="M-19 62h38" stroke="#d3a679" stroke-width="1.45"/>
+      </g>
+      <g :id="refId('open-door')">
+        <use :href="use('door')"/>
+        <path d="M-19 18h38v43h-38Z" fill="#281f23" stroke="#9b583f" stroke-width=".9"/>
+        <path d="M-19 19l8 4v31l-8 6Zm38 0-8 4v31l8 6Z" fill="#653b32" stroke="#b78358" stroke-width=".75"/>
+        <path d="M-9 23H9V57H-9ZM-21 60h42v3h-42Z" fill="#201e23"/>
+        <path d="M-14 58h28m-18-14v6m5-6v6" stroke="#a58060" stroke-width=".64" opacity=".52"/>
+      </g>
+      <g :id="refId('cypress')">
+        <path d="M-4 3Q-1-34 1-67L4 2Z" fill="#313b38"/>
+        <path d="M-37-7q-15-17 9-28-7-12 10-23 1-16 12-20 3-13 7-17 10 10 9 21 12 6 15 20 21 12 13 25 10 11 0 21-17 9-32 1-22 8-43 0Z" fill="#344d4b"/>
+        <path d="M-29-16q11-8 19-5 11-11 26-3-9-13-24-10-11 2-21 18Zm15-36q6-5 15-21-1 18 12 28-13-8-27-7Z" fill="#7f8370" opacity=".39"/>
+      </g>
+      <g :id="refId('plaque-scroll')" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 0q1.1-3 3-2.3 2.3.7 1.1 2-1 1-2-.1m2.1 0q1.9-1.7 3-1 1.1.8.2 1.9-1 .8-1.8.1" stroke="#f4d289" stroke-width=".88"/>
+        <path d="M1.2-1.1h1.7m.7 2.6h2.9" stroke="#a1753d" stroke-width=".57"/>
       </g>
     </defs>
 
-    <rect x="-900" y="-550" width="3000" height="1800" fill="#263b52"/>
-    <rect x="-620" y="-220" width="2440" height="790" fill="url(#sky)"/>
-    <g class="svg-clouds">
-      <path d="M-90 163q137 7 207-22 61-25 149-15-80 21-128 39-70 20-228 11Zm832 49q180-1 246-24 59-16 130-9-60 9-122 28-84 24-254 16Z" fill="#e5c0a0" opacity=".26"/>
-      <path d="M-65 128h135q52 2 112-19 68-18 152-4m413 159q77-15 161-15 61 0 121-14l145-18" fill="none" stroke="#dcbb98" stroke-width="1.5" opacity=".45"/>
-      <path d="M99 211q106 5 180-13 74-18 147-14m402-34q84-8 180-10" fill="none" stroke="#e1bc9a" stroke-width="2" opacity=".29"/>
-    </g>
-    <circle cx="820" cy="173" r="72" fill="#e2b87d" opacity=".09"/>
-    <circle cx="820" cy="173" r="56" fill="none" stroke="#e6c291" opacity=".45"/>
-    <circle cx="820" cy="173" r="47" fill="url(#guard-moon)"/>
-    <path d="M-500 381q184-53 258-53l51-30 68 20 83-27 78 13 78-24 53 22 117-39 47 43q175-55 336-3l116 3 61-44 85 29 66-39 100 23 68-29q108 30 233 25v185h-1823Z" fill="#4b6065" opacity=".65"/>
-    <path d="M-300 414q199-68 347-47 142-54 310-21 189-31 357-16 169 5 367-14 145-22 397 51v155H-300Z" fill="#3d5557"/>
-    <path d="M-330 420h1860v135H-330Z" fill="#5c5b5a"/>
-    <path d="M-350 449h1900v210H-350Z" fill="url(#ground)"/>
-    <path d="M-350 454h1900m-1900 52h1900m-1900 61h1900M110 600l335-160m650 160L765 440m-431 160 160-160m271 160-73-160" stroke="#d5ba98" fill="none" opacity=".25"/>
-    <g class="svg-trees">
-      <use href="#cypress" transform="translate(110 467) scale(1.65)"/>
-      <use href="#cypress" transform="translate(211 451) scale(1.18)"/>
-      <use href="#cypress" transform="translate(289 449) scale(.78)"/>
-      <use href="#cypress" transform="translate(972 460) scale(1.23)"/>
-      <use href="#cypress" transform="translate(1085 469) scale(1.63)"/>
-      <path d="M-250 446q153-47 299-13 142-20 284-10l-35 37q-165-11-259 7-172-5-289 18Zm1690 0q-136-51-298-21-121-20-245 0l31 30q146-7 229 7 162-10 283 13Z" fill="#293f44"/>
-    </g>
-
-    <ellipse cx="600" cy="525" rx="357" ry="24" fill="#253641" opacity=".35"/>
-    <g transform="translate(600 0)" stroke-linejoin="round">
-      <path d="M-311 485c1-20 137-37 311-37s310 17 311 37v29c-53 21-179 30-311 30s-258-9-311-30Z" fill="url(#stone)" stroke="#7e8885" stroke-width="1.5"/>
-      <path d="M-310 484q125 39 310 39t310-39m-310 45q182 0 310-29m-620 0q128 29 310 29" stroke="#837f75" fill="none" opacity=".8"/>
-      <path d="M-276 462q76-27 276-35 200 8 276 35v28q-97 39-276 38-179 1-276-38Z" fill="url(#stone)" stroke="#8d918b"/>
-      <path d="M-275 462q131 43 275 43t275-43m-273 48q152-2 272-33m-548 0q120 31 274 33" stroke="#8a847a" fill="none"/>
-      <path d="M-240 437q80-29 240-34 160 5 240 34v29q-85 43-240 39-155 4-240-39Z" fill="url(#stone)" stroke="#91938a"/>
-      <path d="M-240 438q108 38 240 38t240-38m-240 44q120 0 239-37m-478 0q119 37 239 37" stroke="#938a7f" fill="none"/>
-      <g fill="none" stroke="#f1dfba" stroke-width="3.4">
-        <path d="M-311 474q134 46 311 46t310-46M-276 451q122 44 276 44t276-44M-239 427q109 37 239 37t239-37"/>
-        <path v-for="n in balcony.length" :key="n" :d="stoneRail(310,478,1.19,n-1)+stoneRail(276,454,1.05,n-1)+stoneRail(240,430,.91,n-1)" stroke-width="3.8"/>
+    <g :id="refId('background')" data-part="qnd-background">
+      <rect x="-800" y="-500" width="2800" height="1600" :fill="paint('sky')"/>
+      <ellipse cx="345" cy="317" rx="641" ry="395" :fill="paint('daylight')"/>
+      <g class="svg-clouds" fill="none" stroke-linecap="round">
+        <path d="M-141 211q133-10 204-34 128-39 231-19m465-41q127-23 250 3 129 18 294-6M102 234q68-14 142-9m602-46q83 7 126 0t110-11" stroke="#e5d0af" stroke-width="2.5" opacity=".42"/>
+        <path d="M-180 217q165 1 260-30 158-42 217-24m467-39q127-22 224 2l63 3" stroke="#ecdbc1" stroke-width=".85" opacity=".58"/>
       </g>
-      <path d="M-41 439h82l54 104H-95Z" fill="#bcb2a6" stroke="#7c7c72" stroke-width="1.4"/>
-      <path v-for="(step,i) in stairs" :key="step" :d="`M${-46-i*7} ${step}h${92+i*14}`" stroke="#857f75" stroke-width="2.5"/>
-      <path d="m-49 438 9 1-51 103-17 3Zm98 0-9 1 51 103 17 3Z" fill="#e5d7ba" stroke="#9b9488"/>
-    </g>
-
-    <!-- The tiled eaves are drawn over the timber wall, from the lowest roof up. -->
-    <path d="M412 343h376v89q-72 25-188 25t-188-25Z" fill="#6d433e" stroke="#47383e" stroke-width="2"/>
-    <path d="M422 371h356v56q-66 22-178 22t-178-22Z" fill="#4f4346"/>
-    <path d="M426 373h347v53q-70 21-173 21-103 0-174-21Z" fill="url(#window-pattern)"/>
-    <g v-for="x in columns" :key="x" :transform="`translate(${x} 0)`">
-      <path :d="`M-6 359h12v${90-Math.abs(600-x)*.065}H-6Z`" fill="#ae5b4d" stroke="#643f3b" stroke-width="1"/>
-      <path :d="`M-3 363v${84-Math.abs(600-x)*.065}`" stroke="#d58c67" stroke-width="1.6" opacity=".88"/>
-    </g>
-    <path d="M418 357q77 20 182 20t182-20v17q-85 21-182 21t-182-21Z" fill="url(#beam-pattern)"/>
-    <path d="M423 431q78 23 177 23t177-23" fill="none" stroke="#e3c09a" stroke-width="3"/>
-    <path d="M438 272h324v47q-82 23-162 23t-162-23Z" fill="#864d45"/>
-    <path d="M438 278h324v38q-78 26-162 26t-162-26Z" fill="url(#window-pattern)"/>
-    <path d="M477 202h246v44q-45 21-123 21t-123-21Z" fill="#794943"/>
-    <path d="M480 210h240v36q-41 17-120 18t-120-18Z" fill="url(#window-pattern)"/>
-
-    <g v-for="roof in roofs" :key="roof.y" :transform="`translate(600 ${roof.y})`">
-      <path :d="roofOutline(roof)" fill="url(#glazed-roof)" stroke="#1a314c" stroke-width="2.4"/>
-      <g fill="none" stroke="#97aabd" stroke-width=".82" opacity=".64">
-        <path v-for="n in roof.ribs" :key="n" :d="rib(roof,n)"/>
+      <path d="M-700 421q202-47 328-51 188-35 291-6 129 22 218-12 79-30 132-16 88 19 128 21 79-14 167 6 76 17 156-12t166 1q96 41 188 0 95-33 185-20l520 55v210H-700Z" fill="#56686b" opacity=".61"/>
+      <path d="M-700 423q198-7 357-38 217-29 340 1 132 48 263 20 118-11 190-6 140 12 240 1 142 3 218-17 123-59 292-14 165 30 342-13l310 30v215H-700Z" fill="#4a6061" opacity=".7"/>
+      <g class="svg-trees" opacity=".9">
+        <use :href="use('cypress')" transform="translate(99 447) scale(1.27)"/>
+        <use :href="use('cypress')" transform="translate(167 450) scale(.97)"/>
+        <use :href="use('cypress')" transform="translate(230 444) scale(.66)"/>
+        <use :href="use('cypress')" transform="translate(971 447) scale(.89)"/>
+        <use :href="use('cypress')" transform="translate(1041 451) scale(1.23)"/>
+        <use :href="use('cypress')" transform="translate(1120 450) scale(1.01)"/>
       </g>
-      <path :d="`M${-roof.width} ${roof.rise} Q0 ${roof.rise+42} ${roof.width} ${roof.rise}L${roof.width-6} ${roof.rise+8}Q0 ${roof.rise+51} ${-roof.width+6} ${roof.rise+8}Z`" fill="#1c354d"/>
-      <path :d="`M${-roof.width+3} ${roof.rise+3} Q0 ${roof.rise+44} ${roof.width-3} ${roof.rise+3}`" fill="none" stroke="#c1a178" stroke-width="1.55"/>
     </g>
-    <path d="M588 105h24v8h-24Zm3-5q-7-12-1-18 8-8 16-1 8 6 1 19Zm8-22v-8" fill="#d5a65f" stroke="#886548" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M593 88q5-5 10-3m-11 23h15" class="svg-gold" fill="none" stroke="#ffe1a0" stroke-width="1.45"/>
-    <path d="M587 242h26v38h-26Z" fill="#193e68" stroke="#d9ab66" stroke-width="2.3"/>
-    <path d="M596 250h8m-7 8h6m-7 8h8m-8 7h8" stroke="#e5b66e" stroke-width="1.1"/>
-    <g class="svg-clouds" fill="none" stroke="#9fb3ae" opacity=".3" stroke-linecap="round">
-      <path d="M-75 514h244q20 0 38-9 28-10 53-7m678 3q37 0 66 11 33 11 107 11h121M8 527h158m878 6h115"/>
+
+    <g :id="refId('ground')" data-part="qnd-ground">
+      <path d="M-800 444H2000V1000H-800Z" :fill="paint('ground-light')"/>
+      <path d="M-800 466H2000m-2800 23H2000m-2800 29H2000m-2800 40H2000m-2800 53H2000M-320 667l675-224m-210 224 284-224m39 224 66-224m190 224-64-224m376 224-267-224m626 224-562-224" fill="none" stroke="#ded2b7" stroke-width=".83" opacity=".34"/>
+      <path d="M486 674l95-230h41l95 230Z" fill="#d6c3a3" opacity=".2"/>
+      <ellipse cx="620" cy="534" rx="356" ry="43" :fill="paint('contact')"/>
+    </g>
+
+    <g :id="refId('building')" data-part="qnd-building" transform="translate(600 0)">
+      <HallPlatform :prefix="prefix">
+        <g v-for="roof in roofOrder" :key="roof.level">
+          <HallTimber :roof="roof" :prefix="prefix"/>
+          <HallRoof :roof="roof" :prefix="prefix"/>
+        </g>
+        <g :id="refId('golden-finial')" data-part="qnd-golden-finial">
+          <path d="M-23 122q3-5 6-7l3-9q14 3 28 0l3 9 6 7q-23 8-46 0Z" :fill="paint('glaze')" stroke="#233d62" stroke-width=".9"/>
+          <path d="M-18 116q18 5 36 0m-30-4q12 3 24 0m-25-4q13 4 26 0" fill="none" stroke="#819db9" stroke-width="1" opacity=".87"/>
+          <ellipse cy="105" rx="11.5" ry="2.8" fill="#452e24"/>
+          <path d="M-10 105l3.8-7.8h12.4L10 105q-10 3.8-20 0Z" :fill="paint('gold')" stroke="#614428" stroke-width=".76"/>
+          <path d="M-6.5 98v-4.9h13V98q-7 2.2-13 0Z" :fill="paint('gold')" stroke="#76522d" stroke-width=".75"/>
+          <path d="M-5.1 93.5c.8-3.8-2.7-6.1-5.2-11.7-3.2-7.4.3-13.6 10.3-13.9 10 .3 13.5 6.5 10.3 13.9-2.5 5.6-6 7.9-5.2 11.7Q0 96-5.1 93.5Z" :fill="paint('gold')" stroke="#705032" stroke-width=".9"/>
+          <path class="svg-gold" d="M-8.5 78q.8-7.1 8.8-7.1m-8 14.1q1.6 3.3 4.4 5.3m-2.1 9.1q4.6 1.1 10.8-.1" fill="none" stroke="#ffe4a8" stroke-width="1.0" stroke-linecap="round"/>
+          <path d="M6 77q2 5.8-4 13.5" fill="none" stroke="#835c39" stroke-width=".76" opacity=".65"/>
+        </g>
+        <g :id="refId('plaque')" data-part="qnd-plaque" transform="translate(0 175)" stroke-linejoin="round">
+          <title>祈年殿</title>
+          <path d="M-19 3Q0-2 19 3l-2.2 54L0 61l-17-4Z" fill="#242831" opacity=".7" transform="translate(2 2)"/>
+          <path d="M-20 0Q0-2.6 20 0l-2.7 55.8Q0 59-17.3 55.8Z" :fill="paint('gold')" stroke="#695232" stroke-width=".87"/>
+          <path d="M-15 4Q0 1.9 15 4l-1.8 48.4Q0 54.5-13.2 52.4Z" :fill="paint('plaque-blue')" stroke="#e8bd75" stroke-width="1.24"/>
+          <path d="M-12.9 6Q0 4.4 12.9 6l-1.6 44Q0 52-11.3 50Z" fill="none" stroke="#b38650" stroke-width=".51"/>
+          <use v-for="n in 6" :key="'left'+n" :href="use('plaque-scroll')" :transform="`translate(${-17.8+n*.22} ${1+n*7.4}) rotate(89) scale(.78)`"/>
+          <use v-for="n in 6" :key="'right'+n" :href="use('plaque-scroll')" :transform="`translate(${18.8-n*.20} ${1+n*7.4}) rotate(94) scale(.78)`"/>
+          <path d="M-10 2q3 1.8 9.5-.6Q5 4.2 9.9 2M-13 54q5 1.8 9 .1 4 2 8 0 4 1.7 9.5-.2" fill="none" stroke="#fae1a2" stroke-width=".81"/>
+          <!-- Original outline lettering drawn in the exhibit, kept as a separate replaceable group. -->
+          <g data-part="qnd-plaque-lettering" fill="none" stroke="#edcb87" stroke-width="1.48" stroke-linecap="round">
+            <path d="M5 2l2 2M2 6l7-.5q-2 4-7 8m4.5-3L6 20m.8-9.7 3 2.7m2.7-7.4q4.2-.4 7.4-2.3m-7.4 2.3q.4 10.9-3.5 14m4-10.7 8.3-.5m-4.1 1L17 20" transform="translate(-6.6 7) scale(.6)"/>
+            <path d="M7.7 2q-1.5 4.1-5 7.4m4-3.8 14.2-.5M7.3 10.4l12.8-.4m-13 .6-.4 4.8m-4.6 1 20-.5M14 6l-.6 15" transform="translate(-7 22) scale(.62)"/>
+            <path d="M3.5 3.3l.1 5.8Q3.5 16.8 1 19m3-15.6 8.7-.7-.4 4-8.2.2m1 3.5 8.1-.4M7 8.2l-.2 6m3.2-6-.1 5.9m-5.8.7 9.8-.4m-7.2 1.7Q6 18 3.3 19.6m7-4 3.1 2.2m1.9-14.6-.3 3.2-2 2.5m2.3-5.7 4.7-.3v4.9l2.3.1m-8.2 2.4 6.7-.3q-1.3 5.9-7.7 9.4m1.9-8.1q3 6.6 7.3 8.4" transform="translate(-7 37.5) scale(.63)"/>
+          </g>
+        </g>
+      </HallPlatform>
     </g>
   </g>
 </template>
