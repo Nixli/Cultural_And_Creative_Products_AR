@@ -122,9 +122,9 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.27' filter='url(%23n)'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
-.viewer[data-theme="qiniandian"] .scene-texture { display: none; }
-.viewer[data-theme="qiniandian"] .scene-illustration { transform-origin: 0 0; will-change: transform; }
-.scene-illustration-moving :is(.svg-clouds, .svg-trees, .svg-gold) { animation-play-state: paused; }
+.viewer[data-detailed-svg] .scene-texture { display: none; }
+.viewer[data-detailed-svg] .scene-illustration { transform-origin: 0 0; will-change: transform; }
+.scene-illustration-moving :is(.svg-clouds, .svg-trees, .svg-gold, .svg-water, .svg-reflection, .svg-lanterns) { animation-play-state: paused; }
 .svg-clouds { animation: cloud-drift 17s ease-in-out infinite alternate; }
 .svg-trees { animation: tree-drift 11s ease-in-out infinite alternate; }
 .svg-gold { animation: glint 6s ease-in-out infinite alternate; }
@@ -314,6 +314,7 @@ body:has(.ar-dialog[open]) { overflow: hidden; }
   .introduction h1 { font-size: clamp(2.75rem, 10.9vw, 3.8rem); }
   .ar-button { min-width: 133px; }
   .scene-frame { height: clamp(318px, 89vw, 415px); border-radius: 11px; }
+  .viewer[data-theme="hongyadong"] .scene-frame { height: clamp(239px, 76vw, 394px); }
   .scene-top { top: .58rem; left: .58rem; }
   .hotspot-list { gap: .38rem; margin-top: .6rem; }
   .hotspot-list button { gap: .24rem; font-size: .875rem; }

@@ -24,9 +24,9 @@ let observer, animation, svgMove, finishMove, trigger
 function targetView() {
   const height = active.value
     ? 590 / active.value.zoom
-    : Math.max(590, (props.theme.overviewWidth ?? 0) / aspect.value)
+    : Math.max(props.theme.overviewHeight ?? 590, (props.theme.overviewWidth ?? 0) / aspect.value)
   const width = height * aspect.value
-  const [x, y] = active.value?.focus ?? [600, 295]
+  const [x, y] = active.value?.focus ?? props.theme.overviewCenter ?? [600, 295]
   return [x - width / 2, y - height / 2, width, height]
 }
 
@@ -98,7 +98,7 @@ function moveCamera(done) {
   }
   const start = camera.value
   const duration = active.value ? 510 : 430
-  if (props.theme.id === 'qiniandian' && illustration.value?.animate) {
+  if (props.theme.detailedSvg && illustration.value?.animate) {
     moveDetailedScene(start, end, duration)
     return
   }
@@ -166,7 +166,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="viewer" :data-theme="theme.id" :aria-label="`${theme.title}全景与细节`" @keydown.esc="resetView">
+  <section class="viewer" :data-theme="theme.id" :data-detailed-svg="theme.detailedSvg ? '' : null"
+    :aria-label="`${theme.title}全景与细节`" @keydown.esc="resetView">
     <div ref="frame" class="scene-frame">
       <svg ref="illustration" class="scene-illustration" :class="{ 'scene-illustration-moving': compositing }"
         :viewBox="viewBox" role="img" :aria-label="theme.sceneLabel">
