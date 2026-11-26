@@ -124,7 +124,15 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
 }
 .viewer[data-detailed-svg] .scene-texture { display: none; }
 .viewer[data-detailed-svg] .scene-illustration { transform-origin: 0 0; will-change: transform; }
-.scene-illustration-moving :is(.svg-clouds, .svg-trees, .svg-gold, .svg-water, .svg-reflection, .svg-lanterns) { animation-play-state: paused; }
+.scene-illustration-moving :is(.svg-clouds, .svg-trees, .svg-gold, .svg-water, .svg-reflection, .svg-lanterns, .dgl-willow-fronds, .dgl-lake-waves) { animation-play-state: paused; }
+.dgl-willow-fronds {
+  transform-box: fill-box;
+  transform-origin: 50% 3%;
+  animation: dgl-willow-sway 10s ease-in-out infinite alternate;
+}
+.dgl-lake-waves { animation: dgl-water-drift 12s ease-in-out infinite alternate; }
+@keyframes dgl-willow-sway { to { transform: rotate(1.45deg); } }
+@keyframes dgl-water-drift { to { transform: translateX(8px); } }
 .svg-clouds { animation: cloud-drift 17s ease-in-out infinite alternate; }
 .svg-trees { animation: tree-drift 11s ease-in-out infinite alternate; }
 .svg-gold { animation: glint 6s ease-in-out infinite alternate; }
@@ -224,6 +232,11 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
 .detail p, .scan-card p { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top: .26rem; }
 .text-link { color: #f1ce95; text-decoration: underline; text-underline-offset: .21em; font-size: .9rem; }
 .detail .text-link, .scan-card .text-link { display: inline-block; margin-top: .53rem; }
+.dgl-couplet-reading { border-top: 1px solid var(--line); margin-top: .86rem; padding-top: .38rem; }
+.dgl-couplet-reading summary { color: var(--gold); cursor: pointer; padding-block: .48rem; }
+.dgl-couplet-reading h3 { color: var(--gold); margin-top: .8rem; font: 700 1rem var(--serif); }
+.dgl-couplet-reading p[data-verse] { font-family: var(--serif); line-height: 1.95; }
+.dgl-couplet-reading .dgl-couplet-edition { font-size: .875rem; margin-top: .75rem; }
 .v-enter-active, .v-leave-active { transition: opacity 180ms ease; }
 .v-enter-from, .v-leave-to { opacity: 0; }
 .v-leave-active { pointer-events: none; }
@@ -315,6 +328,7 @@ body:has(.ar-dialog[open]) { overflow: hidden; }
   .ar-button { min-width: 133px; }
   .scene-frame { height: clamp(318px, 89vw, 415px); border-radius: 11px; }
   .viewer[data-theme="hongyadong"] .scene-frame { height: clamp(239px, 76vw, 394px); }
+  .viewer[data-theme="daguanlou"] .scene-frame { height: clamp(340px, 103vw, 448px); }
   .scene-top { top: .58rem; left: .58rem; }
   .hotspot-list { gap: .38rem; margin-top: .6rem; }
   .hotspot-list button { gap: .24rem; font-size: .875rem; }
@@ -325,13 +339,14 @@ body:has(.ar-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 350px) {
   .viewer[data-theme="qiniandian"] .hotspot-list button { font-size: .8125rem; }
-  .viewer[data-theme="huanghelou"] .scene-caption:not(.scene-back) {
+  .viewer:is([data-theme="huanghelou"], [data-theme="daguanlou"]) .scene-caption:not(.scene-back) {
     padding: .42rem .45rem;
     font-size: .75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dgl-lake-waves, .dgl-willow-fronds { animation: none; }
   .svg-water, .svg-reflection, .svg-lanterns { animation: none; }
   .svg-clouds, .svg-trees, .svg-gold, .marker-dot::after { animation: none; }
   .v-enter-active, .v-leave-active { transition: none; }

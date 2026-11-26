@@ -1,11 +1,12 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import HallArt from './HallArt.vue'
 import PavilionArt from './PavilionArt.vue'
 import HongyaArt from './HongyaArt.vue'
 import YellowCraneArt from './YellowCraneArt.vue'
 import Icon from './Icon.vue'
 
+const DaguanArt = defineAsyncComponent(() => import('./DaguanArt.vue'))
 const props = defineProps({ theme: { type: Object, required: true } })
 
 const frame = ref(null)
@@ -175,6 +176,7 @@ onBeforeUnmount(() => {
         <HallArt v-if="theme.id === 'qiniandian'" />
         <HongyaArt v-else-if="theme.id === 'hongyadong'" />
         <YellowCraneArt v-else-if="theme.id === 'huanghelou'" />
+        <DaguanArt v-else-if="theme.id === 'daguanlou'" />
         <PavilionArt v-else :landmark="theme.id" />
       </svg>
       <div class="scene-texture" aria-hidden="true"></div>
@@ -207,6 +209,14 @@ onBeforeUnmount(() => {
       <article v-if="active && showing" class="detail">
         <h2 ref="detailTitle" tabindex="-1">{{ active.label }}</h2>
         <p>{{ active.description }}</p>
+        <details v-if="active.couplet" class="dgl-couplet-reading">
+          <summary>阅读完整长联</summary>
+          <h3>上联</h3>
+          <p data-verse="upper">{{ active.couplet.upper }}</p>
+          <h3>下联</h3>
+          <p data-verse="lower">{{ active.couplet.lower }}</p>
+          <p class="dgl-couplet-edition">清 · {{ active.couplet.author }}。{{ active.couplet.versionNote }}</p>
+        </details>
         <a class="text-link" :href="active.source" target="_blank" rel="noopener noreferrer">资料来源 · {{ active.sourceName }}</a>
       </article>
     </Transition>

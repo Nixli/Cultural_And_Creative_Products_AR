@@ -1,3 +1,5 @@
+import { daguanCouplet } from './daguanCouplet.js'
+
 const exhibits = {
   qiniandian: {
     title: '祈年殿',
@@ -35,25 +37,30 @@ const exhibits = {
     title: '大观楼',
     place: '昆明 · 滇池',
     intro: '登楼望水，一副长联写尽滇池风光与往事。',
-    sceneLabel: '滇池湖畔的大观楼，飞檐、朱柱与湖面倒影相映',
+    sceneLabel: '滇池晨光中的大观楼，橙瓦飞檐、米白墙体和双圆窗倒映在湖面',
+    overviewWidth: 535,
+    overviewHeight: 658,
+    overviewCenter: [600, 306],
+    detailedSvg: true,
     hotspots: [
       {
-        id: 'eaves', label: '层叠飞檐', icon: 'eaves', anchor: [661, 212], side: 'right',
-        focus: [621, 204], zoom: 1.85,
+        id: 'eaves', label: '层叠飞檐', icon: 'eaves', anchor: [671, 165], side: 'right',
+        focus: [629, 153], zoom: 2.21,
         description: '从楼身向上看，几道屋檐逐层收窄，檐角向上挑起。上层朱柱与底层浅墙形成鲜明对比，楼身的层次在湖畔格外清楚。',
         source: 'https://zfcxjst.yn.gov.cn/ewebeditor/uploadfile/20260601170038496.pdf',
         sourceName: '云南省住房和城乡建设厅',
       },
       {
-        id: 'couplet', label: '大观长联', icon: 'finial', anchor: [561, 379], side: 'left',
-        focus: [600, 365], zoom: 2.2,
+        id: 'couplet', label: '大观长联', icon: 'finial', anchor: [532, 321], side: 'left',
+        focus: [600, 322], zoom: 2.42,
         description: '清代孙髯翁为大观楼撰写一百八十字长联。上联铺陈滇池的山水风物，下联回望云南的历史兴衰。看楼前楹柱，便能找到长联的位置。',
-        source: 'https://www.ynxc.gov.cn/html/2026/shekedongtai_0228/3032550.html',
-        sourceName: '云南宣传网',
+        source: daguanCouplet.source,
+        sourceName: daguanCouplet.sourceName,
+        couplet: daguanCouplet,
       },
       {
-        id: 'water', label: '滇池湖畔', icon: 'terrace', anchor: [663, 520], side: 'right',
-        focus: [612, 483], zoom: 1.65,
+        id: 'water', label: '滇池湖畔', icon: 'terrace', anchor: [676, 514], side: 'right',
+        focus: [643, 477], zoom: 1.42,
         description: '大观楼所在的近华浦位于滇池湖畔。楼台与湖山是同一幅景致，从楼前望出去，能理解长联为何从眼前的滇池写起。',
         source: 'https://wcb.yn.gov.cn/html/2024/yewuzhuanlan_0229/58292.html',
         sourceName: '云南省水利厅',
