@@ -325,6 +325,10 @@ body:has(.ar-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 350px) {
   .viewer[data-theme="qiniandian"] .hotspot-list button { font-size: .8125rem; }
+  .viewer[data-theme="huanghelou"] .scene-caption:not(.scene-back) {
+    padding: .42rem .45rem;
+    font-size: .75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

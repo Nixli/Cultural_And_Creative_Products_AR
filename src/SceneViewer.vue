@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 
 import HallArt from './HallArt.vue'
 import PavilionArt from './PavilionArt.vue'
 import HongyaArt from './HongyaArt.vue'
+import YellowCraneArt from './YellowCraneArt.vue'
 import Icon from './Icon.vue'
 
 const props = defineProps({ theme: { type: Object, required: true } })
@@ -173,6 +174,7 @@ onBeforeUnmount(() => {
         :viewBox="viewBox" role="img" :aria-label="theme.sceneLabel">
         <HallArt v-if="theme.id === 'qiniandian'" />
         <HongyaArt v-else-if="theme.id === 'hongyadong'" />
+        <YellowCraneArt v-else-if="theme.id === 'huanghelou'" />
         <PavilionArt v-else :landmark="theme.id" />
       </svg>
       <div class="scene-texture" aria-hidden="true"></div>
