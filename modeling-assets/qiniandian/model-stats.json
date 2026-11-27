@@ -1,0 +1,369 @@
+{
+  "protectedSHA256": {
+    "qiniandian-target.png": "b590f634957094f00f4e9cb592d7d4f531cb0a1b59a9ea2973c2b8a1efcab617",
+    "qiniandian.mind": "af034c80cbeecd727c182b67af2286935c44af797be162a97c8d2c2a02649624",
+    "qiniandian.glb": "fd11b9ed89e50010c7d21c1a276093004edc513b23e77797b7ad225c8b929834"
+  },
+  "legacy": {
+    "model": "qiniandian.glb",
+    "bytes": 840052,
+    "sha256": "fd11b9ed89e50010c7d21c1a276093004edc513b23e77797b7ad225c8b929834",
+    "meshes": 1,
+    "nodes": 1,
+    "primitives": 10,
+    "materials": 10,
+    "vertices": 30832,
+    "triangles": 15416,
+    "textureObjects": 0,
+    "images": [],
+    "estimatedRGBA8TextureMiB": 0.0,
+    "bounds": {
+      "min": [
+        -0.489,
+        0.0035,
+        -0.489
+      ],
+      "max": [
+        0.489,
+        0.769,
+        0.553
+      ]
+    },
+    "dimensions": [
+      0.978,
+      0.7655,
+      1.042
+    ],
+    "requiredExtensions": []
+  },
+  "ar": {
+    "model": "qiniandian-v2.glb",
+    "bytes": 4914404,
+    "sha256": "9d9c5ab29982c6b19462c2743c9919ff14622cfbae72b4a0c45d35c48dd215d8",
+    "meshes": 27,
+    "nodes": 41,
+    "primitives": 70,
+    "materials": 22,
+    "vertices": 91905,
+    "triangles": 63648,
+    "textureObjects": 24,
+    "images": [
+      {
+        "name": "gilt_normal",
+        "width": 256,
+        "height": 256,
+        "bytes": 45906
+      },
+      {
+        "name": "red_wood",
+        "width": 512,
+        "height": 512,
+        "bytes": 67759
+      },
+      {
+        "name": "blue_plinth_bricks",
+        "width": 512,
+        "height": 256,
+        "bytes": 20242
+      },
+      {
+        "name": "plaque_normal",
+        "width": 512,
+        "height": 1024,
+        "bytes": 46548
+      },
+      {
+        "name": "plaque_lettering",
+        "width": 512,
+        "height": 1024,
+        "bytes": 56250
+      },
+      {
+        "name": "ramp_cloud_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 95655
+      },
+      {
+        "name": "ramp_cloud_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 42003
+      },
+      {
+        "name": "ramp_phoenix_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 90184
+      },
+      {
+        "name": "ramp_phoenix_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 42248
+      },
+      {
+        "name": "ramp_dragon_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 91909
+      },
+      {
+        "name": "ramp_dragon_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 42764
+      },
+      {
+        "name": "marble_normal",
+        "width": 1024,
+        "height": 512,
+        "bytes": 167226
+      },
+      {
+        "name": "marble_color",
+        "width": 1024,
+        "height": 512,
+        "bytes": 113238
+      },
+      {
+        "name": "terrace_paving",
+        "width": 512,
+        "height": 512,
+        "bytes": 62758
+      },
+      {
+        "name": "painted_normal",
+        "width": 1024,
+        "height": 512,
+        "bytes": 124219
+      },
+      {
+        "name": "painted_beam",
+        "width": 1024,
+        "height": 512,
+        "bytes": 64236
+      },
+      {
+        "name": "glaze_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 106825
+      },
+      {
+        "name": "glaze_pan",
+        "width": 512,
+        "height": 512,
+        "bytes": 33225
+      },
+      {
+        "name": "glaze_surface",
+        "width": 512,
+        "height": 512,
+        "bytes": 85875
+      },
+      {
+        "name": "glaze_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 39929
+      },
+      {
+        "name": "lattice_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 101160
+      },
+      {
+        "name": "window_lattice",
+        "width": 512,
+        "height": 512,
+        "bytes": 43324
+      }
+    ],
+    "estimatedRGBA8TextureMiB": 38.33,
+    "bounds": {
+      "min": [
+        -0.48864999,
+        0,
+        -0.48864999
+      ],
+      "max": [
+        0.48864999,
+        0.38100001,
+        0.48864999
+      ]
+    },
+    "dimensions": [
+      0.97729998,
+      0.38100001,
+      0.97729998
+    ],
+    "requiredExtensions": []
+  },
+  "hd": {
+    "model": "qiniandian-v2-hd.glb",
+    "bytes": 10903884,
+    "sha256": "58a15caff3179b8c40f36af0008d6d71ea5bd2d7e5da1bb9a4057ff478b7cf58",
+    "meshes": 27,
+    "nodes": 41,
+    "primitives": 80,
+    "materials": 22,
+    "vertices": 255569,
+    "triangles": 197332,
+    "textureObjects": 24,
+    "images": [
+      {
+        "name": "gilt_normal",
+        "width": 256,
+        "height": 256,
+        "bytes": 45906
+      },
+      {
+        "name": "red_wood",
+        "width": 512,
+        "height": 512,
+        "bytes": 67759
+      },
+      {
+        "name": "blue_plinth_bricks",
+        "width": 512,
+        "height": 256,
+        "bytes": 20242
+      },
+      {
+        "name": "plaque_normal",
+        "width": 512,
+        "height": 1024,
+        "bytes": 46548
+      },
+      {
+        "name": "plaque_lettering",
+        "width": 512,
+        "height": 1024,
+        "bytes": 56250
+      },
+      {
+        "name": "marble_normal",
+        "width": 1024,
+        "height": 512,
+        "bytes": 167226
+      },
+      {
+        "name": "marble_color",
+        "width": 1024,
+        "height": 512,
+        "bytes": 113238
+      },
+      {
+        "name": "ramp_cloud_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 95655
+      },
+      {
+        "name": "ramp_cloud_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 42003
+      },
+      {
+        "name": "ramp_phoenix_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 90184
+      },
+      {
+        "name": "ramp_phoenix_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 42248
+      },
+      {
+        "name": "ramp_dragon_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 91909
+      },
+      {
+        "name": "ramp_dragon_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 42764
+      },
+      {
+        "name": "terrace_paving",
+        "width": 512,
+        "height": 512,
+        "bytes": 62758
+      },
+      {
+        "name": "painted_normal",
+        "width": 1024,
+        "height": 512,
+        "bytes": 124219
+      },
+      {
+        "name": "painted_beam",
+        "width": 1024,
+        "height": 512,
+        "bytes": 64236
+      },
+      {
+        "name": "glaze_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 106825
+      },
+      {
+        "name": "glaze_pan",
+        "width": 512,
+        "height": 512,
+        "bytes": 33225
+      },
+      {
+        "name": "glaze_surface",
+        "width": 512,
+        "height": 512,
+        "bytes": 85875
+      },
+      {
+        "name": "glaze_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 39929
+      },
+      {
+        "name": "lattice_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 101160
+      },
+      {
+        "name": "window_lattice",
+        "width": 512,
+        "height": 512,
+        "bytes": 43324
+      }
+    ],
+    "estimatedRGBA8TextureMiB": 38.33,
+    "bounds": {
+      "min": [
+        -0.48881,
+        0,
+        -0.48881
+      ],
+      "max": [
+        0.48881,
+        0.38100001,
+        0.48881
+      ]
+    },
+    "dimensions": [
+      0.97762,
+      0.38100001,
+      0.97762
+    ],
+    "requiredExtensions": []
+  }
+}

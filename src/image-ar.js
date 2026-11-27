@@ -1,196 +1,294 @@
-import {
-  AmbientLight, Box3, DirectionalLight, Euler, Group, Matrix4, PerspectiveCamera,
-  Quaternion, Scene, Vector3, WebGLRenderer,
-} from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { AmbientLight, DirectionalLight, Group, Matrix4, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 import { Controller } from 'mind-ar/dist/mindar-image.prod.js'
+import { createArModelTransform } from './ar-model-transform.js'
+import { useArGestures } from './useArGestures.js'
+import { createHotspotLayer } from './ar-hotspots.js'
+import { disposeModel, fetchBuffer, loadModel } from './model-resource.js'
 
-async function fetchBuffer(url, signal) {
-  const response = await fetch(url, { signal })
-  if (!response.ok) throw new Error('Unable to load asset: ' + url)
-  return response.arrayBuffer()
+// MindAR 1.2.5 stops its worker in dispose(), but retains instance-owned tensors.
+function releaseTracker(controller, unfinishedInput) {
+  controller.dispose()
+  if (unfinishedInput) {
+    controller.worker.terminate()
+    unfinishedInput.dispose()
+  }
+  controller.onUpdate = null
+  const tracker = controller.tracker
+  for (const tensors of [tracker?.featurePointsListT, tracker?.imagePixelsListT, tracker?.imagePropertiesListT]) {
+    tensors?.forEach((tensor) => tensor.dispose())
+  }
+  for (const tensors of Object.values(controller.cropDetector?.detector?.tensorCaches ?? {})) {
+    for (const tensor of Object.values(tensors)) tensor.dispose()
+  }
+  const pixelBuffer = controller.inputLoader?.tempPixelHandle
+  if (pixelBuffer) globalThis._tfengine?.backend?.disposeData(pixelBuffer.dataId)
 }
 
-function disposeModel(model) {
-  model.traverse((part) => {
-    part.geometry?.dispose()
-    if (part.material) {
-      for (const material of Array.isArray(part.material) ? part.material : [part.material]) material.dispose()
+function warmTracker(controller, video) {
+  // The detector keeps its reusable tensors. Dispose transient warm-up allocations
+  // that MindAR 1.2.5 creates outside its own scopes.
+  const engine = globalThis._tfengine
+  engine?.startScope('AR tracker warm-up')
+  try {
+    controller.dummyRun(video)
+  } finally {
+    engine?.endScope()
+  }
+}
+
+export async function mountImageAr(options) {
+  const { theme, signal, buffers = new Map() } = options
+  // Load both assets concurrently and release a decoded model if the target fails.
+  const target = fetchBuffer(theme.mind, signal)
+  const modelPromise = loadModel(theme, signal, buffers)
+  let model
+  try {
+    const assets = await Promise.all([target, modelPromise])
+    const targetData = assets[0]
+    const { url } = assets[1]
+    model = assets[1].model
+    if (signal.aborted) {
+      disposeModel(model)
+      return
     }
-  })
-}
-
-function sampleCorners(box, center) {
-  const corners = []
-  for (const x of [box.min.x, box.max.x]) {
-    for (const y of [box.min.y, box.max.y]) {
-      for (const z of [box.min.z, box.max.z]) corners.push([x - center.x, y - center.y, z - center.z])
-    }
+    return startTracking({ ...options, model, targetData, url })
+  } catch (error) {
+    // Either side may fail before the GLTFLoader has finished decoding.
+    if (!model) modelPromise.then(({ model: loaded }) => disposeModel(loaded), () => {})
+    throw error
   }
-  return corners
 }
 
-function constrain(available, component, scale) {
-  return component > 0 ? Math.min(scale, available / component) : scale
-}
-
-// Fit the model to the camera viewport without moving the tracked anchor.
-function fitModel(matrix, corners, maximum) {
-  const m = matrix.elements
-  const centerX = m[12], centerY = m[13], centerW = m[15]
-  const left = .88 * centerW + centerX, right = .88 * centerW - centerX
-  const top = .76 * centerW - centerY, bottom = .69 * centerW + centerY
-  const near = centerW - 15
-  if (Math.min(left, right, top, bottom, near) <= 0) return 0
-
-  let scale = maximum
-  for (const [x, y, z] of corners) {
-    const dx = x * m[0] + y * m[4] + z * m[8]
-    const dy = x * m[1] + y * m[5] + z * m[9]
-    const dw = x * m[3] + y * m[7] + z * m[11]
-    scale = constrain(left, -dx - .88 * dw, scale)
-    scale = constrain(right, dx - .88 * dw, scale)
-    scale = constrain(top, dy - .76 * dw, scale)
-    scale = constrain(bottom, -dy - .69 * dw, scale)
-    scale = constrain(near, -dw, scale)
-  }
-  return scale * .98
-}
-
-export async function mountImageAr({ theme, video, container, signal, onState }) {
-  const [targetData, modelData] = await Promise.all([
-    fetchBuffer(theme.mind, signal), fetchBuffer(theme.model, signal),
-  ])
-  const { scene: model } = await new GLTFLoader().parseAsync(modelData, '')
-  if (signal.aborted) {
-    disposeModel(model)
-    return
-  }
-
+function startTracking({ theme, video, container, overlay, signal, pose, onState, onZoom, onError,
+  onHotspots, onSelect, model, targetData, url }) {
   const scene = new Scene()
   const camera = new PerspectiveCamera()
   const anchor = new Group()
+  anchor.name = 'AR Anchor'
   anchor.matrixAutoUpdate = false
   anchor.visible = false
-  const presentation = new Group()
-  const bounds = new Box3().setFromObject(model)
-  const center = bounds.getCenter(new Vector3())
-  const dimensions = bounds.getSize(new Vector3())
-  const corners = sampleCorners(bounds, center)
-  model.position.sub(center)
-  presentation.add(model)
-  anchor.add(presentation)
   scene.add(anchor, new AmbientLight(0xb9ccec, 1.6))
   const light = new DirectionalLight(0xffe0b7, 2.7)
   light.position.set(-2, 3, 4)
   scene.add(light)
 
+  const options = theme.arInteraction
   const targetMatrix = new Matrix4()
-  const projected = new Matrix4()
-  const anchorRotation = new Quaternion()
-  const displayAngle = new Quaternion().setFromEuler(new Euler(.39, -.25, 0, 'YXZ'))
-  const maxScale = .92 / Math.max(dimensions.x, dimensions.y, dimensions.z)
-  let renderer, controller, observer
-  let state, scale = 0
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let transform, hotspots, gestures, renderer, observer, controller, currentInput, releaseTimer
+  let state, frame = null, lastFrame, reportedScale
 
   function updateState(next) {
     if (signal.aborted || state === next) return
     state = next
+    gestures?.setEnabled(next === 'tracked')
     onState(next)
   }
 
-  function render() {
-    if (signal.aborted || !renderer) return
+  function requestRender() {
+    if (!signal.aborted && !document.hidden && frame === null) frame = requestAnimationFrame(render)
+  }
+
+  function render(time) {
+    frame = null
+    if (signal.aborted || document.hidden) return
+    const dt = lastFrame === undefined ? 1 / 60 : Math.min(.05, (time - lastFrame) / 1000)
+    lastFrame = time
     if (anchor.visible) {
-      anchor.updateWorldMatrix(true, false)
-      anchor.getWorldQuaternion(anchorRotation)
-      presentation.quaternion.copy(anchorRotation).invert().multiply(displayAngle)
-      presentation.scale.setScalar(1)
-      presentation.updateWorldMatrix(false, false)
-      projected.multiplyMatrices(camera.projectionMatrix, presentation.matrixWorld)
-      const limit = fitModel(projected, corners, maxScale)
-      presentation.visible = limit > .08
-      if (presentation.visible) {
-        scale = !scale || scale >= limit ? limit : scale + (limit - scale) * .22
-        presentation.scale.setScalar(scale)
-        updateState('tracked')
-      } else {
-        scale = 0
-        updateState('recenter')
-      }
+      transform.advance(dt, motion.matches)
+      updateState(transform.fit(anchor, camera, dt, motion.matches) ? 'tracked' : 'recenter')
     } else {
-      scale = 0
+      transform.suspend()
       updateState('scanning')
     }
     renderer.render(scene, camera)
+    hotspots.update(renderer, camera, time, state === 'tracked', transform.userScale)
+    reportScale()
+    if (transform.animating) requestRender()
+  }
+
+  function setScale(value) {
+    if (state !== 'tracked' || signal.aborted || document.hidden) return
+    transform.setScale(value)
+    reportScale()
+    requestRender()
+  }
+
+  function reportScale() {
+    if (reportedScale === transform.userScale) return
+    reportedScale = transform.userScale
+    onZoom(reportedScale)
+  }
+
+  function zoomBy(factor) {
+    gestures?.cancel()
+    setScale(transform.userScale * factor)
+  }
+
+  function reset() {
+    if (state !== 'tracked' || signal.aborted || document.hidden) return
+    gestures?.cancel()
+    transform.reset()
+    reportScale()
+    requestRender()
+  }
+
+  function doubleTap(clientX, clientY) {
+    const rect = container.getBoundingClientRect()
+    const x = (clientX - rect.left) / rect.width * 2 - 1
+    const y = 1 - (clientY - rect.top) / rect.height * 2
+    if (!transform.containsPoint(x, y)) return
+    transform.stopMotion()
+    setScale(transform.userScale > options.defaultScale * 1.12 ? options.defaultScale : options.quickScale)
   }
 
   function resize() {
     const width = container.clientWidth, height = container.clientHeight
     if (signal.aborted || !width || !height) return
-    video.width = video.videoWidth || controller.inputWidth
-    video.height = video.videoHeight || controller.inputHeight
-    const rotated = video.width === controller.inputHeight && video.height === controller.inputWidth
-    const cover = Math.max(width / video.width, height / video.height)
+    const sourceWidth = video.videoWidth || controller.inputWidth
+    const sourceHeight = video.videoHeight || controller.inputHeight
+    const rotated = (sourceWidth > sourceHeight) !== (controller.inputWidth > controller.inputHeight)
+    // MindAR uses these attributes to draw into its fixed-size tracking input.
+    video.width = rotated ? controller.inputHeight : controller.inputWidth
+    video.height = rotated ? controller.inputWidth : controller.inputHeight
+    const cover = Math.max(width / sourceWidth, height / sourceHeight)
     camera.projectionMatrix.fromArray(controller.getProjectionMatrix())
     const projection = camera.projectionMatrix.elements
-    const [x, y] = rotated ? [projection[5], projection[0]] : [projection[0], projection[5]]
-    projection[0] = x * video.width * cover / width
-    projection[5] = y * video.height * cover / height
+    const x = projection[rotated ? 5 : 0]
+    const y = projection[rotated ? 0 : 5]
+    projection[0] = x * sourceWidth * cover / width
+    projection[5] = y * sourceHeight * cover / height
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     renderer.setSize(width, height, false)
-    render()
+    hotspots?.measure()
+    requestRender()
+  }
+
+  function visibilityChanged() {
+    if (document.hidden) {
+      anchor.visible = false
+      transform.suspend()
+      hotspots.clear()
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+      lastFrame = undefined
+      updateState('scanning')
+    } else {
+      requestRender()
+    }
+  }
+
+  function finishTracking() {
+    clearTimeout(releaseTimer)
+    releaseTracker(controller, currentInput)
+    currentInput = undefined
   }
 
   function dispose() {
+    signal.removeEventListener('abort', dispose)
+    if (frame !== null) cancelAnimationFrame(frame)
     observer?.disconnect()
-    video.removeEventListener('resize', resize)
-    controller?.dispose()
+    gestures?.dispose()
+    hotspots?.dispose()
+    controller?.stopProcessVideo()
+    // An unfinished match can still request a tracking update from the worker.
+    // Let the current iteration dispose its input before closing that worker.
+    if (currentInput) releaseTimer = setTimeout(finishTracking, 1500)
+    else if (controller) finishTracking()
     if (renderer) {
+      renderer.domElement.removeEventListener('webglcontextlost', contextLost)
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()
     }
-    disposeModel(model)
+    disposeModel(model, scene.environment)
+  }
+
+  function contextLost() {
+    if (!signal.aborted) onError(new Error('AR WebGL context lost'))
   }
 
   signal.addEventListener('abort', dispose, { once: true })
   try {
-    // MindAR's frame loader reads the HTML attributes, while videoWidth and
-    // videoHeight are the intrinsic dimensions of the negotiated camera stream.
-    video.width = video.videoWidth
-    video.height = video.videoHeight
+    transform = createArModelTransform(model, options, pose)
+    anchor.add(transform.presentation)
+    hotspots = createHotspotLayer(model, theme.arSpots ?? [], overlay, requestRender)
     renderer = new WebGLRenderer({ alpha: true, antialias: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
     renderer.setClearColor(0x000000, 0)
     renderer.domElement.className = 'ar-canvas'
     renderer.domElement.setAttribute('aria-hidden', 'true')
+    renderer.domElement.addEventListener('webglcontextlost', contextLost, { signal })
     container.appendChild(renderer.domElement)
     controller = new Controller({
       inputWidth: video.videoWidth,
       inputHeight: video.videoHeight,
       maxTrack: 1,
       onUpdate({ type, worldMatrix, targetIndex }) {
-        if (signal.aborted) return
-        if (type === 'updateMatrix' && targetIndex === 0) {
-          anchor.visible = worldMatrix !== null
-          if (worldMatrix) anchor.matrix.fromArray(worldMatrix).multiply(targetMatrix)
+        if (type === 'processDone') {
+          currentInput = undefined
+          if (signal.aborted) finishTracking()
+          return
         }
-        if (type === 'processDone') render()
+        if (signal.aborted || document.hidden || type !== 'updateMatrix' || targetIndex !== 0) return
+        anchor.visible = worldMatrix !== null
+        if (worldMatrix) anchor.matrix.fromArray(worldMatrix).multiply(targetMatrix)
+        requestRender()
       },
     })
+    controller.worker.addEventListener('error', contextLost, { signal })
     const { dimensions: targetDimensions } = controller.addImageTargetsFromBuffer(targetData)
     if (targetDimensions.length !== 1) throw new Error('Expected one image target')
     const [width, height] = targetDimensions[0]
     targetMatrix.makeScale(width, width, width).setPosition(width / 2, height / 2, 0)
-    controller.dummyRun(video)
+    resize()
+    warmTracker(controller, video)
+    const loadInput = controller.inputLoader.loadInput.bind(controller.inputLoader)
+    controller.inputLoader.loadInput = (input) => {
+      currentInput = loadInput(input)
+      return currentInput
+    }
+    if (options.enabled) {
+      gestures = useArGestures(container, {
+        rotate(dx, dy) {
+          const delta = transform.rotate(dx, dy, container.clientWidth, container.clientHeight)
+          requestRender()
+          return delta
+        },
+        currentScale: () => transform.userScale,
+        setScale,
+        doubleTap,
+        select: onSelect,
+        startMotion(speed) {
+          if (!motion.matches) transform.startMotion(speed)
+          if (transform.animating) requestRender()
+        },
+        stopMotion: transform.stopMotion,
+      })
+      window.addEventListener('blur', gestures.cancel, { signal })
+    }
     observer = new ResizeObserver(resize)
     observer.observe(container)
-    video.addEventListener('resize', resize)
-    resize()
+    video.addEventListener('resize', resize, { signal })
+    document.addEventListener('visibilitychange', visibilityChanged, { signal })
+    onHotspots?.(hotspots.ids, url)
+    updateState('scanning')
     controller.processVideo(video)
+    return {
+      zoomBy, reset, getPose: transform.getPose,
+      setHotspotsEnabled: hotspots.setEnabled,
+      select(id) {
+        transform.stopMotion()
+        hotspots.select(id)
+      },
+      locate(spot) {
+        if (state !== 'tracked' || !hotspots.getNode(spot.id)) return
+        gestures?.cancel()
+        transform.focus(spot.ar, motion.matches)
+        requestRender()
+      },
+    }
   } catch (error) {
-    signal.removeEventListener('abort', dispose)
     dispose()
     throw error
   }

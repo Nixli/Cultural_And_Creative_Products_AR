@@ -1,0 +1,73 @@
+{
+  "threeRevision": "160",
+  "results": [
+    {
+      "name": "qiniandian-v2.glb",
+      "min": [
+        -0.48864999413490295,
+        0,
+        -0.48864999413490295
+      ],
+      "max": [
+        0.48864999413490295,
+        0.38100001215934753,
+        0.48864999413490295
+      ],
+      "center": [
+        0,
+        0.19050000607967377,
+        0
+      ],
+      "maxScale": 0.9413690893711677,
+      "calls": 70,
+      "triangles": 63648,
+      "materials": 22,
+      "mappedPrimitives": 24,
+      "anchorDistances": {
+        "hotspot_finial": 0.000017,
+        "hotspot_blue_roof": 0.000078,
+        "hotspot_dougong": 0.001989,
+        "hotspot_painted_beams": 0.000958,
+        "hotspot_plaque": 0.00282,
+        "hotspot_columns": 0.000129,
+        "hotspot_marble_platform": 0.001829,
+        "hotspot_imperial_ramp": 0.000354
+      },
+      "roofSurfaceProbes": 144
+    },
+    {
+      "name": "qiniandian-v2-hd.glb",
+      "min": [
+        -0.4888100028038025,
+        0,
+        -0.4888100028038025
+      ],
+      "max": [
+        0.4888100028038025,
+        0.38100001215934753,
+        0.4888100028038025
+      ],
+      "center": [
+        0,
+        0.19050000607967377,
+        0
+      ],
+      "maxScale": 0.9410609385271395,
+      "calls": 80,
+      "triangles": 197332,
+      "materials": 22,
+      "mappedPrimitives": 26,
+      "anchorDistances": {
+        "hotspot_finial": 0.000017,
+        "hotspot_blue_roof": 0.000081,
+        "hotspot_dougong": 0.0007,
+        "hotspot_painted_beams": 0.000884,
+        "hotspot_plaque": 0.00282,
+        "hotspot_columns": 0.000129,
+        "hotspot_marble_platform": 0.001761,
+        "hotspot_imperial_ramp": 0.000354
+      },
+      "roofSurfaceProbes": 144
+    }
+  ]
+}

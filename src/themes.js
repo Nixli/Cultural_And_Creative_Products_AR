@@ -1,8 +1,29 @@
 import { daguanCouplet } from './daguanCouplet.js'
 
+const arInteractionDefaults = {
+  enabled: false,
+  minScale: .6,
+  maxScale: 2.5,
+  defaultScale: 1,
+  quickScale: 1.6,
+  minPitchDegrees: -20,
+  maxPitchDegrees: 55,
+  rotationSensitivity: 1,
+  damping: true,
+}
+
+const park = '北京市公园管理中心'
+const hallSource = 'https://gygl.beijing.gov.cn/mlgy/mlgy_gyjg01/201912/t20191211_1048233.html'
+const arSpot = (nodeName, component, azimuthDegrees, elevationDegrees, scale, priority) =>
+  ({ nodeName: 'hotspot_' + nodeName, highlightNodes: [component], azimuthDegrees, elevationDegrees, scale, priority })
+
 const exhibits = {
   qiniandian: {
     title: '祈年殿',
+    model: '/qiniandian/qiniandian-v2.glb',
+    fallbackModel: '/qiniandian/qiniandian.glb',
+    detailModel: '/qiniandian/qiniandian-v2-hd.glb',
+    arInteraction: { enabled: true },
     place: '北京 · 天坛',
     intro: '三重蓝檐之下，是祈愿五谷丰登的地方。',
     sceneLabel: '天光下的祈年殿，三重蓝色琉璃檐、朱红殿身和白石台基沿中轴展开',
@@ -20,6 +41,7 @@ const exhibits = {
         description: '三层屋顶逐层收束，汇到殿顶的鎏金宝顶。顺着瓦垄向上看，可以看清圆形攒尖屋顶的轮廓。',
         source: 'https://gygl.beijing.gov.cn/whgy/whgy_wsgc/201912/t20191206_885633.html',
         sourceName: '北京市公园管理中心',
+        ar: arSpot('finial', 'GoldenFinial', 10, 17, 1.65, 100),
       },
       {
         id: 'eaves', label: '三重蓝檐', icon: 'eaves', anchor: [692, 267], side: 'right',
@@ -27,6 +49,7 @@ const exhibits = {
         description: '三重屋檐一层比一层收窄。它们原用青、黄、绿三色琉璃瓦，清乾隆年间统一改为蓝瓦，形成今天标志性的外观。',
         source: 'https://tiantanpark.cn/scenic_spot_list/detail/1254.html',
         sourceName: '天坛公园',
+        ar: arSpot('blue_roof', 'RoofLower', 42, 36, 1.5, 85),
       },
       {
         id: 'terrace', label: '汉白玉台基', icon: 'terrace', anchor: [560, 493], side: 'left',
@@ -34,7 +57,25 @@ const exhibits = {
         description: '祈年殿立在三层汉白玉圆台上。正面中央是带浮雕的御路，两侧石阶逐层通向殿前。沿台基的弧线，可以看到一圈圈镂空栏板和望柱。',
         source: 'https://gygl.beijing.gov.cn/mlgy/mlgy_gyjg01/201912/t20191211_1048233.html',
         sourceName: '北京市公园管理中心',
+        ar: arSpot('marble_platform', 'PlatformMiddle', 36, 17, 1.35, 75),
       },
+    ],
+    arOnlyHotspots: [
+      { id: 'dougong', label: '檐下斗拱', description: '沿着下层屋檐看，层叠的木构从柱梁向外挑出。斗拱用榫卯连接，帮助把屋檐的荷载传给下方结构。',
+        sourceName: park, source: 'https://gygl.beijing.gov.cn/xxgk/xxgk_gyxx/202512/t20251231_4382399.html',
+        ar: arSpot('dougong', 'DougongLower', 34, 3, 1.55, 50) },
+      { id: 'painted-beams', label: '彩绘梁枋', description: '转到檐下，可以看到环绕殿身的青绿与金色彩绘。祈年殿的和玺彩画兼具装饰与保护木构件的作用。',
+        sourceName: '北京市人民政府', source: 'https://www.beijing.gov.cn/fwcj/calendar/yyhd/67bfe06cac70d5104ccc58f2.html',
+        ar: arSpot('painted_beams', 'PaintedBeams', -25, 6, 1.5, 55) },
+      { id: 'plaque', label: '祈年殿牌匾', description: '从南面仰望，上檐下的蓝底金字牌匾从上到下写着「祈年殿」。清乾隆十六年，三重屋瓦统一改为蓝色，建筑也定名为祈年殿。',
+        sourceName: '天坛公园', source: 'https://www.tiantanpark.cn/scenic_spot_list/detail/1254.html',
+        ar: arSpot('plaque', 'MainPlaque', 0, 6, 1.65, 90) },
+      { id: 'columns', label: '朱红檐柱', description: '殿身外围有十二根檐柱，支撑下层屋檐。沿圆形外廊环看，可以看到檐柱与门窗交替排列。',
+        sourceName: park, source: hallSource,
+        ar: arSpot('columns', 'MainColumns', 15, 6, 1.55, 45) },
+      { id: 'imperial-ramp', label: '中央御路', description: '南北两侧的中央石阶之间嵌有石雕丹陛。从下到上，三层分别呈现祥云、双凤和双龙题材。',
+        sourceName: '北京市文物局《北京史地》', source: 'https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_362762/10861809/2020090816561436486.pdf',
+        ar: arSpot('imperial_ramp', 'ImperialRamp', 0, 32, 1.45, 70) },
     ],
   },
   daguanlou: {
@@ -158,5 +199,7 @@ export const themes = Object.fromEntries(Object.entries(exhibits).map(([id, exhi
   ...exhibit, id,
   target: `/${id}/${id}-target.png`,
   mind: `/${id}/${id}.mind`,
-  model: `/${id}/${id}.glb`,
+  model: exhibit.model ?? `/${id}/${id}.glb`,
+  arInteraction: { ...arInteractionDefaults, ...exhibit.arInteraction },
+  arSpots: [...exhibit.hotspots.filter(spot => spot.ar), ...(exhibit.arOnlyHotspots ?? [])],
 }]))

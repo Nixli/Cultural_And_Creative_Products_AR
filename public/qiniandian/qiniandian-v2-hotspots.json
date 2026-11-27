@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "root": "QiniandianRoot",
+  "upAxis": "+Y",
+  "frontAxis": "+Z",
+  "modelUnitsPerReferenceMeter": 0.01,
+  "viewConvention": "Azimuth 0 faces the south facade from +Z. Positive angles orbit toward +X.",
+  "hotspots": [
+    {
+      "node": "hotspot_finial",
+      "component": "GoldenFinial",
+      "h5HotspotId": "finial",
+      "localPosition": [
+        0.0,
+        0.3715,
+        0.0088
+      ],
+      "view": {
+        "azimuthDegrees": 10,
+        "elevationDegrees": 17,
+        "zoom": 4.2
+      }
+    },
+    {
+      "node": "hotspot_blue_roof",
+      "component": "RoofLower",
+      "h5HotspotId": "eaves",
+      "localPosition": [
+        0.0907,
+        0.1623,
+        0.1007
+      ],
+      "view": {
+        "azimuthDegrees": 42,
+        "elevationDegrees": 22,
+        "zoom": 2.7
+      }
+    },
+    {
+      "node": "hotspot_dougong",
+      "component": "DougongLower",
+      "h5HotspotId": null,
+      "localPosition": [
+        0.0736,
+        0.1452,
+        0.1102
+      ],
+      "view": {
+        "azimuthDegrees": 34,
+        "elevationDegrees": -8,
+        "zoom": 3.5
+      }
+    },
+    {
+      "node": "hotspot_painted_beams",
+      "component": "PaintedBeams",
+      "h5HotspotId": null,
+      "localPosition": [
+        -0.0534,
+        0.1322,
+        0.1129
+      ],
+      "view": {
+        "azimuthDegrees": -25,
+        "elevationDegrees": 4,
+        "zoom": 3.4
+      }
+    },
+    {
+      "node": "hotspot_plaque",
+      "component": "MainPlaque",
+      "h5HotspotId": null,
+      "localPosition": [
+        0.0,
+        0.2568,
+        0.0998
+      ],
+      "view": {
+        "azimuthDegrees": 0,
+        "elevationDegrees": 3,
+        "zoom": 4
+      }
+    },
+    {
+      "node": "hotspot_columns",
+      "component": "MainColumns",
+      "h5HotspotId": null,
+      "localPosition": [
+        0.0313,
+        0.092,
+        0.1212
+      ],
+      "view": {
+        "azimuthDegrees": 15,
+        "elevationDegrees": 3,
+        "zoom": 3.4
+      }
+    },
+    {
+      "node": "hotspot_marble_platform",
+      "component": "MarblePlatform",
+      "h5HotspotId": "terrace",
+      "localPosition": [
+        0.188,
+        0.0335,
+        0.3536
+      ],
+      "view": {
+        "azimuthDegrees": 28,
+        "elevationDegrees": 9,
+        "zoom": 2.7
+      }
+    },
+    {
+      "node": "hotspot_imperial_ramp",
+      "component": "ImperialRamp",
+      "h5HotspotId": null,
+      "localPosition": [
+        0.0,
+        0.0462,
+        0.3565
+      ],
+      "view": {
+        "azimuthDegrees": 0,
+        "elevationDegrees": 24,
+        "zoom": 3.2
+      }
+    }
+  ]
+}
