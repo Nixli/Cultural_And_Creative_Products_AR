@@ -19,6 +19,19 @@ const interactive = computed(() => settings.enabled && ['tracked', 'viewing'].in
 const hasViewer = Boolean(theme.detailModel || theme.arSpots.length)
 const hasScanned = ref(false)
 const hotspotsEnabled = ref(true)
+const showAllArHotspots = ref(false)
+const hasFeaturedHotspots = computed(() => mode.value === 'ar' && Boolean(settings.featuredHotspotIds?.length))
+const hotspotMode = computed(() => {
+  if (!hotspotsEnabled.value) return 'off'
+  return hasFeaturedHotspots.value && !showAllArHotspots.value ? 'featured' : 'all'
+})
+const displayedHotspotIds = computed(() => hotspotMode.value === 'featured' ? settings.featuredHotspotIds : undefined)
+const hotspotAction = computed(() => {
+  if (!hasFeaturedHotspots.value) return '显示三维热点'
+  if (hotspotMode.value === 'off') return '热点已隐藏，点击显示精选'
+  return hotspotMode.value === 'featured' ? '当前显示精选热点，点击显示全部' : '当前显示全部热点，点击隐藏'
+})
+const hotspotModeText = { featured: '精选', all: '全部', off: '隐藏' }
 const validIds = ref([])
 const selectedId = ref('')
 const loadedUrl = ref('')
@@ -83,7 +96,7 @@ async function requestCamera() {
   attempt = lifetime
   const { signal } = lifetime
   phase.value = 'permission'
-  zoom.value = pose?.scale ?? settings.defaultScale
+  zoom.value = pose?.scale ?? settings.initialArScale ?? settings.defaultScale
   validIds.value = []
   loadedUrl.value = ''
 
@@ -140,7 +153,7 @@ const modelEvents = {
 
 function connect(session) {
   controls = session
-  controls.setHotspotsEnabled(hotspotsEnabled.value)
+  controls.setHotspotsEnabled(hotspotsEnabled.value, displayedHotspotIds.value)
   controls.select(selectedId.value)
 }
 
@@ -217,8 +230,13 @@ function closeDetail(restore = true) {
 }
 
 function toggleHotspots() {
-  hotspotsEnabled.value = !hotspotsEnabled.value
-  controls?.setHotspotsEnabled(hotspotsEnabled.value)
+  if (hotspotMode.value === 'featured') {
+    showAllArHotspots.value = true
+  } else {
+    hotspotsEnabled.value = !hotspotsEnabled.value
+    if (hasFeaturedHotspots.value && hotspotsEnabled.value) showAllArHotspots.value = false
+  }
+  controls?.setHotspotsEnabled(hotspotsEnabled.value, displayedHotspotIds.value)
   if (!hotspotsEnabled.value) closeDetail(false)
 }
 
@@ -292,8 +310,10 @@ onBeforeUnmount(() => {
           <Icon name="overview" />
           <span>复位</span>
         </button>
-        <button v-if="validIds.length" data-hotspot-toggle type="button" aria-label="显示三维热点"
-          :aria-pressed="hotspotsEnabled" @click="toggleHotspots"><Icon name="markers" /></button>
+        <button v-if="validIds.length" data-hotspot-toggle type="button" :aria-label="hotspotAction"
+          :data-hotspot-mode="hotspotMode" :aria-pressed="hasFeaturedHotspots ? undefined : hotspotsEnabled" @click="toggleHotspots">
+          <Icon name="markers" /><span v-if="hasFeaturedHotspots">{{ hotspotModeText[hotspotMode] }}</span>
+        </button>
         <button v-if="mode === 'free' && theme.detailModel" type="button" class="ar-quality" :aria-pressed="detailQuality"
           :aria-label="detailQuality ? '切换到标准模型' : '切换到高清模型'"
           @click="startFree(!detailQuality)">{{ detailQuality ? '高清' : '标准' }}</button>

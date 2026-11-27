@@ -67,7 +67,8 @@ export async function testPhaseThree({ send, evaluate, until, phase, navigate, c
 
   await until(`Boolean(${visible('finial')})`, 'Initial projected finial')
   const initialMarkers = await marks()
-  assert.ok(initialMarkers.length >= 3 && initialMarkers.length <= 8)
+  assert.ok(initialMarkers.length >= 1 && initialMarkers.length <= 3)
+  assert.ok(initialMarkers.every(item => ['finial', 'eaves', 'imperial-ramp'].includes(item.id)))
   assert.ok(initialMarkers.filter(item => item.caption).length <= 3)
   for (const a of initialMarkers) {
     for (const b of initialMarkers.filter(item => item.id !== a.id)) {
@@ -78,6 +79,11 @@ export async function testPhaseThree({ send, evaluate, until, phase, navigate, c
   await sampleStart()
   await sleep(2100)
   const arPerformance = await sampleEnd()
+  await click('[data-hotspot-toggle]')
+  await until("document.querySelector('[data-hotspot-toggle]').dataset.hotspotMode === 'all'", 'All hotspots selected')
+  await until("[...document.querySelectorAll('[data-ar-hotspot]:not([hidden])')].some(button => !['finial', 'eaves', 'imperial-ramp'].includes(button.dataset.arHotspot))", 'More hotspots displayed')
+  await reset()
+  await until("Boolean(document.querySelector('[data-ar-hotspot=finial]:not([hidden])'))", 'Finial after reset')
   await evaluate(`arFixture.scene.getObjectByName('GoldenFinial').traverse(node => {
     if (node.isMesh && !arFixture.originalFinial) { arFixture.originalFinial = node.material; arFixture.finialMesh = node }
   })`)
@@ -98,7 +104,7 @@ export async function testPhaseThree({ send, evaluate, until, phase, navigate, c
   await send('Emulation.setEmulatedMedia', motionFeature('reduce'))
   await buttonText('定位观察')
   const located = await ready('arFixture.view.zoom === 1.65', 'Reduced-motion focus')
-  approx(located.yaw, .25 - 10 * Math.PI / 180)
+  approx(located.yaw, -10 * Math.PI / 180)
   await screenshot('02-ar-detail')
   await click(named('关闭建筑详情'))
   assert.equal(await evaluate('arFixture.finialMesh.material === arFixture.originalFinial'), true)
@@ -183,7 +189,7 @@ export async function testPhaseThree({ send, evaluate, until, phase, navigate, c
   await buttonText('祈年殿牌匾')
   await until("document.querySelector('.ar-detail h3')?.textContent === '祈年殿牌匾'", 'Free viewer hotspot detail')
   await buttonText('定位观察')
-  await ready('arFixture.view.zoom === 1.65 && Math.abs(arFixture.view.yaw-.25)<.02', 'Free viewer focus')
+  await ready('arFixture.view.zoom === 1.65 && Math.abs(arFixture.view.yaw)<.02', 'Free viewer focus')
   await until(`Boolean(${visible('plaque')})`, 'Free focus centers visible plaque')
   projectionErrors.push(await projectionMatches('plaque', 'hotspot_plaque'))
   await screenshot('06-free-focus')

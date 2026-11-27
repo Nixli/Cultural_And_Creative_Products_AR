@@ -1,5 +1,5 @@
 import { Box3, Group, Matrix4, Quaternion, Vector3 } from 'three'
-import { createModelPose, DEFAULT_ANGLE } from './model-pose.js'
+import { createModelPose, modelPresentationAngle } from './model-pose.js'
 const BASE_FRAME = { side: .88, top: .76, bottom: .69 }
 const DETAIL_FRAME = { side: 2.1, top: 1.85, bottom: 1.85 }
 
@@ -60,7 +60,9 @@ export function createArModelTransform(model, options, initial) {
   const anchorRotation = new Quaternion()
   const projected = new Matrix4()
   const userRotation = new Matrix4()
-  const pose = createModelPose(interaction, options, initial)
+  const front = modelPresentationAngle(options)
+  const initialPose = initial ?? { yaw: 0, pitch: 0, scale: options.initialArScale ?? options.defaultScale }
+  const pose = createModelPose(interaction, options, initialPose)
   let baseScale = 0
   let needsFit = false
 
@@ -73,7 +75,7 @@ export function createArModelTransform(model, options, initial) {
 
   function fit(anchor, camera, dt, reducedMotion) {
     anchor.getWorldQuaternion(anchorRotation)
-    presentation.quaternion.copy(anchorRotation).invert().multiply(DEFAULT_ANGLE)
+    presentation.quaternion.copy(anchorRotation).invert().multiply(front)
     presentation.scale.setScalar(1)
     presentation.updateWorldMatrix(false, false)
     projected.multiplyMatrices(camera.projectionMatrix, presentation.matrixWorld)

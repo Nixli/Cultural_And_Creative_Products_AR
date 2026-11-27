@@ -402,7 +402,7 @@ body:has(.ar-dialog[open]) { overflow: hidden; }
 }
 .ar-controls button:hover:not(:disabled), .ar-controls button:active:not(:disabled) { background: #38506a; }
 .ar-controls button:disabled { opacity: .5; cursor: default; }
-.ar-controls button[aria-pressed="true"] { border-color: #e6b97d; background: #354b5d; }
+.ar-controls button:is([aria-pressed="true"], [data-hotspot-mode="featured"], [data-hotspot-mode="all"]) { border-color: #e6b97d; background: #354b5d; }
 .ar-controls output { min-width: 2.8rem; text-align: center; font-variant-numeric: tabular-nums; }
 .ar-reset { margin-left: .18rem; }
 .retry-ar { min-height: 42px; padding: 0; background: none; border: 0; }

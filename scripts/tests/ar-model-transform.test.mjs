@@ -8,24 +8,40 @@ const settings = themes.qiniandian.arInteraction
 const radians = Math.PI / 180
 const close = (a, b, tolerance = 1e-6) => assert.ok(Math.abs(a - b) < tolerance, `${a} != ${b}`)
 
-function setup(options = settings) {
+function setup(options = settings, initial) {
   const model = new Group()
   const mesh = new Mesh(new BoxGeometry(1, .4, .96))
   mesh.position.y = .2
   const hotspot = new Group()
   hotspot.position.set(0, .3, .2)
   model.add(mesh, hotspot)
-  const transform = createArModelTransform(model, options)
+  const transform = createArModelTransform(model, options, initial)
   const anchor = new Group()
   anchor.position.z = -615
   anchor.scale.setScalar(350)
   anchor.add(transform.presentation)
   const camera = new PerspectiveCamera(45, .52, 10, 100000)
   const user = transform.presentation.children[0]
-  const fit = () => transform.fit(anchor, camera, 1 / 60, true)
+  function fit() {
+    const visible = transform.fit(anchor, camera, 1 / 60, true)
+    user.updateWorldMatrix(true, false)
+    return visible
+  }
   assert.ok(fit())
   return { transform, user, anchor, camera, model, hotspot, fit }
 }
+
+test('the first Qiniandian acquisition starts facing forward at 2.5×', () => {
+  const { transform, user, anchor, fit } = setup()
+  const expected = new Vector3(0, -Math.sin(10 * radians), Math.cos(10 * radians))
+  assert.deepEqual(transform.getPose(), { yaw: 0, pitch: 0, scale: 2.5 })
+  close(new Vector3(0, 0, 1).transformDirection(user.matrixWorld).distanceTo(expected), 0)
+  anchor.rotation.set(.16, .24, .53)
+  assert.ok(fit())
+  close(new Vector3(0, 0, 1).transformDirection(user.matrixWorld).distanceTo(expected), 0)
+  const saved = { yaw: .3, pitch: -.12, scale: 1.2 }
+  assert.deepEqual(setup(settings, saved).transform.getPose(), saved)
+})
 
 test('one viewport width is one full revolution and multiple turns wrap continuously', () => {
   const { transform, user } = setup()
@@ -71,6 +87,8 @@ test('anchor updates move the pivot and leave the user orientation and zoom inta
 
 test('zoom can pass the default frame while clip safety and recenter preserve user intent', () => {
   const { transform, user, anchor, fit } = setup()
+  transform.reset()
+  assert.ok(fit())
   const defaultSize = transform.presentation.scale.x
   assert.equal(transform.setScale(99), 2.5)
   assert.ok(fit())

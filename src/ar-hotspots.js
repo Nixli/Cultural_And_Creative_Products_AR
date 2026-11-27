@@ -47,7 +47,7 @@ export function createHotspotLayer(model, spots, overlay, requestRender) {
   const savedMaterials = new Map()
   const highlights = new Map()
   const chrome = Array.from(overlay?.closest('dialog')?.querySelectorAll('[data-model-chrome]') ?? [])
-  let enabled = true, selected, nextProbe = 0, timer, canvas, frameWidth, frameHeight
+  let enabled = true, allowedIds, selected, nextProbe = 0, timer, canvas, frameWidth, frameHeight
   let offsetX = 0, offsetY = 0, top = 0, bottom = Infinity
 
   function hide(record) {
@@ -162,7 +162,7 @@ export function createHotspotLayer(model, spots, overlay, requestRender) {
     const probe = time >= nextProbe
     candidates.length = 0
     for (const record of records) {
-      if (!record.element) continue
+      if (!record.element || (allowedIds && !allowedIds.has(record.spot.id))) continue
       world.setFromMatrixPosition(record.node.matrixWorld)
       projected.copy(world).project(camera)
       const x = viewport.x + (projected.x + 1) * viewport.z / 2
@@ -237,9 +237,10 @@ export function createHotspotLayer(model, spots, overlay, requestRender) {
     ids: [...byId.keys()],
     getNode: id => byId.get(id)?.node,
     update, clear, select, measure,
-    setEnabled(value) {
+    setEnabled(value, ids) {
       enabled = value
-      if (!value) clear()
+      allowedIds = ids ? new Set(ids) : undefined
+      clear()
       requestRender()
     },
     dispose() {

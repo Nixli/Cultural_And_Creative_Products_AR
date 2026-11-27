@@ -79,6 +79,8 @@ async function runInteractions({ send, evaluate, until, phase, navigate, click, 
   const streamCount = () => evaluate('arFixture.streams.length')
 
   await click('[data-hotspot-toggle]')
+  await click('[data-hotspot-toggle]')
+  const overview = await reset()
   await evaluate('arFixture.measure = true')
   await sleep(2200)
   const times = await evaluate('arFixture.measure = false; arFixture.renderTimes')
@@ -201,8 +203,10 @@ async function runInteractions({ send, evaluate, until, phase, navigate, click, 
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 870, deviceScaleFactor: 1, mobile: false })
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await open()
+  assert.deepEqual(await gestureState(), [0, 0, 2.5])
   await click('[data-hotspot-toggle]')
-  assert.deepEqual(await gestureState(), [0, 0, 1])
+  await click('[data-hotspot-toggle]')
+  await reset()
   const desktop = await rect()
   const center = location(desktop, .5, .5)
   const from = location(desktop, .3, .45)
@@ -284,7 +288,7 @@ async function runInteractions({ send, evaluate, until, phase, navigate, click, 
       renderedFps: Number(headlessFps.toFixed(1)), measuredFrames: times.length,
       sampleSeconds: Number(((times.at(-1) - times[0]) / 1000).toFixed(2)),
       rotationLatencyMs: Number(rotationLatencyMs.toFixed(1)),
-      quickZoomSizeRatio: Number((zoomed.size / initial.size).toFixed(2)),
+      quickZoomSizeRatio: Number((zoomed.size / overview.size).toFixed(2)),
       fallbackTriangles: fallback.triangles, rapidCloseCameraStreams: streamsAfterRapidClose - oldStreamCount,
     },
     otherThemes,
@@ -397,6 +401,12 @@ try {
   assert.equal(await evaluate("document.querySelector('h1').textContent"), '祈年殿')
   const initial = await open()
   assert.equal(initial.version, 'ar')
+  assert.equal(initial.zoom, 2.5)
+  const front = await evaluate("Array.from(arFixture.scene.getObjectByName('AR User Interaction').matrixWorld.elements.slice(8,11))")
+  assert.ok(Math.abs(front[0]) / Math.hypot(...front) < .001 && front[2] > 0)
+  assert.equal(await evaluate("document.querySelector('[data-hotspot-toggle]').dataset.hotspotMode"), 'featured')
+  const featured = await evaluate("[...document.querySelectorAll('[data-ar-hotspot]:not([hidden])')].map(marker => marker.dataset.arHotspot)")
+  assert.ok(featured.length >= 1 && featured.every(id => ['finial', 'eaves', 'imperial-ramp'].includes(id)))
   assert.equal(initial.hotspotCount, 8)
   assert.equal(initial.triangles, 63648)
   assert.equal(initial.calls, 70)

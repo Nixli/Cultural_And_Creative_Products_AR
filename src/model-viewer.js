@@ -2,7 +2,7 @@ import { Box3, DirectionalLight, Group, HemisphereLight, PerspectiveCamera, PMRE
   Scene, Vector2, Vector3, WebGLRenderer } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createHotspotLayer } from './ar-hotspots.js'
-import { createModelPose, DEFAULT_ANGLE, FOCUS_SECONDS, smoothStep } from './model-pose.js'
+import { createModelPose, FOCUS_SECONDS, modelPresentationAngle, smoothStep } from './model-pose.js'
 import { disposeModel, loadModel } from './model-resource.js'
 import { useArGestures } from './useArGestures.js'
 
@@ -13,11 +13,12 @@ export async function mountModelViewer({ theme, container, overlay, signal, buff
     disposeModel(model)
     return
   }
+  const options = theme.arInteraction
   const scene = new Scene()
   const camera = new PerspectiveCamera(38, 1, .015, 32)
   const orientation = new Group()
   const user = new Group()
-  orientation.quaternion.copy(DEFAULT_ANGLE)
+  orientation.quaternion.copy(modelPresentationAngle(options))
   const bounds = new Box3().setFromObject(model)
   const center = bounds.getCenter(new Vector3())
   const size = bounds.getSize(new Vector3())
@@ -30,7 +31,6 @@ export async function mountModelViewer({ theme, container, overlay, signal, buff
   key.position.set(-2, 4, 3)
   scene.add(key)
 
-  const options = theme.arInteraction
   const control = createModelPose(user, options, pose, false)
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const pan = new Vector2(), panFrom = new Vector2()

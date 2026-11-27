@@ -4,7 +4,12 @@ const TURN = 2 * Math.PI
 const RAD = Math.PI / 180
 const DRAG = 9
 export const FOCUS_SECONDS = .52
-export const DEFAULT_ANGLE = new Quaternion().setFromEuler(new Euler(.39, -.25, 0, 'YXZ'))
+const presentationYaw = options => (options.presentationYawDegrees ?? (-.25 / RAD)) * RAD
+const presentationPitch = options => (options.presentationPitchDegrees ?? (.39 / RAD)) * RAD
+
+export function modelPresentationAngle(options) {
+  return new Quaternion().setFromEuler(new Euler(presentationPitch(options), presentationYaw(options), 0, 'YXZ'))
+}
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 export const wrapAngle = angle => angle - TURN * Math.round(angle / TURN)
 export const smoothStep = progress => progress * progress * (3 - 2 * progress)
@@ -62,8 +67,8 @@ export function createModelPose(group, options, initial, scaleModel = true) {
       stopMotion()
       // The camera sees the front from +Z. Rotate the model opposite the survey azimuth.
       const target = {
-        yaw: .25 - config.azimuthDegrees * RAD,
-        pitch: clamp(config.elevationDegrees * RAD - .39, minPitch, maxPitch),
+        yaw: -presentationYaw(options) - config.azimuthDegrees * RAD,
+        pitch: clamp(config.elevationDegrees * RAD - presentationPitch(options), minPitch, maxPitch),
         scale: clamp(config.scale, options.minScale, options.maxScale),
       }
       if (reduced) setPose(target)

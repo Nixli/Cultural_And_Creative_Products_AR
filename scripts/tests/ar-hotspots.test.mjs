@@ -60,7 +60,7 @@ test('focus takes the shortest rotation across the wrap boundary and can be inte
   pose.advance(1)
   assert.deepEqual(pose.getPose(), stopped)
   pose.focus({ azimuthDegrees: 0, elevationDegrees: 70, scale: 5 }, true)
-  assert.equal(pose.getPose().yaw, .25)
+  assert.equal(pose.getPose().yaw, 0)
   assert.equal(pose.getPose().scale, theme.arInteraction.maxScale)
   assert.equal(pose.animating, false)
 })
